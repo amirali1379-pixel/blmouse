@@ -8,7 +8,7 @@
 
 ## 1. Executive conclusion
 
-The feature is **technically plausible**, but not yet proven implementable inside the W60 Max firmware. The strongest reference is the CRDRAKO 54H firmware analysis because it documents both a sensor-motion callback path and a separate macro service/storage path. Attack Shark X3 is the best reference for distinguishing device-side macros from host-side macros. Gloryctl is useful for understanding ordered macro events and per-event delays.
+The feature is **technically plausible**, but not yet proven implementable inside the W60 Max firmware. The most useful Bloody-specific prior art is now cataloged in [BLOODY_REVERSE_ENGINEERING_CATALOG.md](BLOODY_REVERSE_ENGINEERING_CATALOG.md). OpenBlood (A70) and bloody_a90 (A90) both document host-side capture of physical relative X/Y input; OpenBlood also documents on-device macro sequences and separate host-only WorkShop actions. Bloodless documents stored V7/V7M button sequences. These findings establish that both host-side and device-side execution paths exist in different Bloody models, but they do not establish W60 Max behavior. CRDRAKO remains a non-Bloody firmware architecture comparator; Attack Shark X3 and Gloryctl remain generic macro architecture comparators.
 
 None of these projects is the W60 Max. Their addresses, opcodes, report sizes, macro encodings, sensor drivers, and firmware routines must not be copied into this target.
 
@@ -129,6 +129,36 @@ The README describes the project as a Linux utility for setting the backlight le
 **Protocol/safety observation:** the source uses a 72-byte control-transfer buffer and labels its backlight command with magic `0x07`, opcode `0x11`, and read/write flag values `0x00` / `0x80`. Its `writeToMouse` helper issues a USB control OUT transfer. More importantly, `readFromMouse` first calls `writeToMouse` with a request and only then issues a control IN transfer. Consequently, even the helper named “read” is not a passive-read-only operation. Do not run this utility, invoke these helpers, replay its reports, or transplant its USB calls into this project.
 
 **Usefulness for this investigation:** retain the V8/V8M PID values as sibling-model research leads only. If a physical W60 Max is later passively enumerated, compare its actual VID/PID and descriptors against this reference; do not infer identity from a product name or P3332A string. The project's GPL-3.0 license is recorded for provenance; no source code was copied.
+
+### 4.6 OpenBlood — Bloody A70: on-device sequence vs host action
+
+Source: https://github.com/tirlarim/open-blood  
+Detailed source map: [Bloody reverse-engineering catalog](BLOODY_REVERSE_ENGINEERING_CATALOG.md).
+
+The A70 project reports physical-device tests of stored button sequences that emit HID events with WorkShop closed. It separately documents WorkShop actions (for example, gesture and desktop actions) that stop working when the host application closes. This is direct evidence that one Bloody product can have both device-side button sequence execution and host-side action execution.
+
+The A70 Left Click Programming analysis also disassembles a movement-related sequence handler. The documented movement words are instructions emitted by the macro interpreter; they are not sensor X/Y samples. The reported movement-lock behavior therefore must not be mistaken for physical-motion gating.
+
+The same project describes Linux host-side gesture input from raw relative X/Y, frame-grouped by SYN_REPORT, with the trigger click preserved when no movement occurs. This is a valuable host architecture precedent, but it is not Windows Raw Input evidence and not W60 Max firmware evidence.
+
+The project is A70-specific and uses PolyForm Noncommercial License 1.0.0. No code or firmware image was copied.
+
+### 4.7 bloody_a90 — Bloody A90: macro format and raw movement path
+
+Source: https://github.com/asukaminato0721/bloody_a90  
+Detailed source map: [Bloody reverse-engineering catalog](BLOODY_REVERSE_ENGINEERING_CATALOG.md).
+
+The A90 research documents a macro instruction set and distinguishes source AMC/XML, compiled device words, and resulting HID reports. It also documents a Linux host gesture runtime that reads physical evdev relative X/Y and uses raw deltas rather than desktop cursor coordinates. This is the closest discovered host-side precedent for the requested physical-motion condition.
+
+Important boundaries:
+- A90 USB identities, firmware revisions, addresses, opcodes, and instruction encodings are A90-specific.
+- The notes explicitly leave some macro movement execution/compatibility unverified.
+- The A90 repository has no explicit license in the reviewed files; do not copy its code.
+
+### 4.8 Bloodless — V7/V7M stored button sequences
+
+Source: https://github.com/jmcjm/Bloodless  
+The V7/V7M project documents stored button sequences and elementary key/button actions with delays, but its own model check refuses non-V_P3305_010 families. It is useful for understanding that Bloody firmware can store and execute button actions on some product families, not for importing its report sizes, usage page, model IDs, or sequence encoding into W60 Max.
 
 ## 5. Proposed minimal architecture
 
