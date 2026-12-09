@@ -75,8 +75,9 @@ def main() -> int:
                 "entropy_decoded": round(analysis.decoded_entropy, 3),
                 "sp": hex(analysis.vector.sp),
                 "reset": hex(analysis.vector.reset),
-                "cortex_m_vector": analysis.vector.looks_like_cortex_m(),
-                "version_hint": analysis.version_hint,
+                "cortex_m_vector_heuristic": analysis.vector.looks_like_cortex_m(),
+                "reset_within_image": analysis.reset_within_image,
+                "bytes_at_0xEB8C": analysis.bytes_at_0xEB8C,
             }
             decoded_cache[path.name] = decoded
             if output_dir is not None:
@@ -104,7 +105,9 @@ def main() -> int:
                 print(f"   sha256(decoded): {decoded['sha256']}")
                 print(f"   entropy: {decoded['entropy_raw']} -> {decoded['entropy_decoded']}")
                 print(f"   vector: SP={decoded['sp']} Reset={decoded['reset']}")
-                print(f"   version hint: {decoded['version_hint']}")
+                print(f"   bytes at 0xEB8C: {decoded['bytes_at_0xEB8C']}")
+                print(f"   Cortex-M vector heuristic: {decoded['cortex_m_vector_heuristic']}")
+                print(f"   reset within image: {decoded['reset_within_image']}")
                 if decoded.get("saved_to"):
                     print(f"   decoded saved to: {decoded['saved_to']}")
         print("\ncross-file decoded diffs:")
