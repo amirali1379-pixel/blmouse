@@ -126,3 +126,97 @@ The next read-only evidence gates are:
 ## Scope and safety record
 
 This assessment is documentation only. It adds no USB command sender, HID feature-report sender, device configuration writer, firmware flasher, unlock, SPI, or bootloader code. It does not modify anything under `FW/` and does not claim that Anti-Cheat detection or non-detection can be guaranteed.
+
+## 5. Bloody7 compatibility and the V7 macro research — new evidence
+
+This section records additional evidence found after the initial assessment. It does not change
+the earlier conclusion that W60 Max firmware internals are not yet mapped.
+
+### 5.1 Official confirmation that W60 Max is supported by Bloody7
+
+The official Bloody W60 Max product/download page lists both Bloody WorkShop8 and
+"Bloody7 Upgraded Version", and describes WorkShop8 as a free upgrade from Bloody7:
+https://www.bloody.com/en/Detailed.php?cid=233&rid=1
+
+The official Bloody download page also lists W60 Max among the supported mouse models:
+https://www.bloody.com/en/download.php
+
+An official Bloody download page in another language explicitly describes Bloody7 as
+supporting wired W60/W70/W72/W90/W95 mice (with stated exclusions for wireless R80/R90 and
+Q/ES series):
+https://www.bloody.com/tr/download.php?id=6
+
+**Established:** Bloody officially distributes Bloody7 support for W60 Max. The V7/Bloody7
+research is therefore relevant to the software family used with this target; it is not merely
+a guess based on a similarly named mouse.
+
+**Not established:** shared software support does not establish identical MCU, firmware image,
+instruction set, memory map, USB protocol, macro bytecode, sensor driver, or execution path
+between W60 Max and V7/V7M.
+
+### 5.2 What the public V7 reverse-engineering project actually demonstrates
+
+The Bloodless project documents live USB captures and memory observations for devices in the
+family `V_P3305_010` (V7/V7M), including a Sonix SN8F2253B controller and firmware versions
+F5/F3:
+https://github.com/jmcjm/Bloodless/blob/main/PROTOCOL.md
+
+Its protocol notes report a 72-byte feature report (report ID 0x07) on vendor HID interface 2,
+and a button/configuration block at 0x1b00. They describe macro action sequences in that block,
+with sequence references from button slots. The report labels several operations as confirmed
+on the examined V7/V7M devices; the delay opcode 0x28 is explicitly marked as a hypothesis.
+
+The project also describes macros being retained in the mouse's configuration and provides
+examples of button actions referencing stored sequences. This is meaningful evidence that at
+least the examined V7/V7M implementation can execute stored macro sequences on-device.
+
+**Scope boundary:** these are V7/V7M observations, not W60 Max observations. The W60 Max
+firmware family strings previously found in this repository include P3332A, whereas Bloodless
+identifies its examined V7/V7M family as P3305_010. No evidence currently bridges those
+firmware families or proves that their memory layouts/opcodes are compatible. Do not copy
+V7/V7M opcodes, addresses, report sizes, or sequence encodings into W60 Max tooling.
+
+The Bloodless reverse-engineering guide also warns that its vendor application may
+automatically flash newer firmware and overwrite configuration:
+https://github.com/jmcjm/Bloodless/blob/main/REVERSE_ENGINEERING.md
+That workflow includes unlock/read and write procedures. Those procedures are **not** part of
+this project's authorized scope; no such command was sent and none is proposed here.
+
+### 5.3 Interpretation of the supplied XML macro
+
+The supplied XML contains a vendor macro syntax sequence including a 30 ms delay, left-button
+down, additional delays, and left-button up. This establishes the macro's authored command
+sequence, but the XML alone does not identify:
+- whether Bloody7 translates the XML into a device-side sequence or executes any part on the PC;
+- the exact device-side bytecode generated for this macro;
+- whether the delay command maps to the V7/V7M hypothesized 0x28 action;
+- whether W60 Max uses the V7/V7M configuration-block layout;
+- whether the mouse firmware exposes a branch/condition based on sensor X/Y deltas.
+
+The official W60 Max Bloody7 compatibility page plus the Bloodless V7/V7M findings justify
+investigating the conversion path in Bloody7. They do not yet prove where this particular
+XML macro executes on W60 Max. In particular, the XML element `<Software>1</Software>`
+is not, by itself, sufficient evidence of host-side or device-side execution.
+
+### 5.4 Consequence for the proposed motion gate
+
+The new evidence raises confidence that the existing Bloody macro feature may have a
+device-resident implementation path, because the same Bloody7 software family supports W60
+Max and a separate V7/V7M family has documented on-device macro sequences.
+
+However, the key W60 Max-specific questions remain open:
+1. What exact macro representation does Bloody7 generate for this W60 Max?
+2. Does the W60 Max store that representation in its own configuration memory?
+3. Which W60 Max firmware routine consumes the stored macro actions?
+4. Where are raw sensor X/Y deltas read, and are they available before the click action is
+   dispatched?
+5. Can a simple moving/not-moving predicate be evaluated at that point without changing the
+   existing macro engine?
+6. Can delayed button-down and button-up transitions retain their original order and click
+   duration?
+
+Until those questions are answered from W60 Max-specific evidence, implementation remains
+**plausible but unproven**. The next safe step is static inspection of the existing Bloody7
+software's XML import/conversion path and the already available W60 Max artifacts. Do not run
+the vendor updater, send feature reports, unlock memory, write configuration, or flash the
+device as part of this read-only phase.
