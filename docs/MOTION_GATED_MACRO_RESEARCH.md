@@ -1,0 +1,316 @@
+# Motion-gated existing macro — W60 Max feasibility and fix plan
+
+**Target:** Bloody W60 Max  
+**Branch reviewed:** `fix/handoff-and-firmware-validation`  
+**Date:** 2026-12-09  
+**Scope:** read-only research and documentation; no firmware or device writes  
+**Primary behavior:** run the mouse's already-configured macro only when the physical sensor has recently reported movement; otherwise pass through a normal click.
+
+## 1. Executive conclusion
+
+The feature is **technically plausible**, but not yet proven implementable inside the W60 Max firmware. The strongest reference is the CRDRAKO 54H firmware analysis because it documents both a sensor-motion callback path and a separate macro service/storage path. Attack Shark X3 is the best reference for distinguishing device-side macros from host-side macros. Gloryctl is useful for understanding ordered macro events and per-event delays.
+
+None of these projects is the W60 Max. Their addresses, opcodes, report sizes, macro encodings, sensor drivers, and firmware routines must not be copied into this target.
+
+The safest target design is a **small gate around the existing macro trigger**, not a new macro engine:
+
+- A sensor-motion event updates a recent-motion timestamp/state.
+- At the existing macro trigger, the gate checks that state.
+- If recent motion exists, invoke the existing macro exactly as configured, preserving its own Delay steps.
+- If no recent motion exists, bypass the macro and deliver one ordinary click.
+- The gate does not rewrite the macro sequence, add a second delay, estimate speed, calculate acceleration, or introduce movement curves.
+
+A short recent-motion window is necessary because the sensor sample and button event are not guaranteed to be processed in the same instant. Its duration must be derived from measured polling/event timing, not guessed.
+
+## 2. Exact requested behavior and non-goals
+
+### Required behavior
+
+1. Use **real relative sensor motion** (nonzero X or Y delta), not Windows cursor displacement.
+2. Treat the mouse as moving while a recent valid motion sample remains inside a bounded time window.
+3. On a click while moving, let the existing macro execute unchanged.
+4. On a click while stationary, bypass the macro and send the normal click once.
+5. When motion expires, return to stationary behavior automatically.
+6. Preserve button-down/button-up order and the original click semantics. Do not lose a short click or emit duplicate clicks.
+7. Keep the macro's existing user-authored Delay commands intact.
+
+### Explicit non-goals
+
+- No new macro language or macro engine.
+- No speed/acceleration/trajectory classification.
+- No additional delay outside the macro's existing Delay steps.
+- No Windows cursor-position or `WM_MOUSEMOVE` heuristic.
+- No claims about anti-cheat detection or non-detection.
+
+## 3. What the W60 Max repository actually establishes
+
+The current branch contains:
+- Four W60 Max firmware-container files, each 60,336 bytes, and reproducible decoded-byte observations.
+- A candidate repeating XOR transform, but no established complete container specification.
+- A vector-like stack/reset pair, but no confirmed MCU, instruction set, or flash/load base.
+- Vendor binaries including `BloodyWorkShop8.exe` and two DLLs, with hashes recorded.
+- A vendor string `SeriesW60Max`, firmware naming string `V_P3332A_%.3X_%d`, and MCU-family strings that do not independently identify the W60 Max controller.
+- An official product-page reference to the MAX BC3332-A 10K sensor.
+- Official support listings for both Bloody WorkShop8 and an upgraded Bloody7 version.
+
+The branch does **not** currently establish:
+- W60 Max USB PID or HID report descriptors.
+- W60 Max-specific vendor protocol or macro bytecode.
+- Whether the supplied WorkShop8-style XML is executed on the PC, converted and uploaded, or split between host and device.
+- The actual W60 Max sensor X/Y acquisition routine.
+- The W60 Max button event / macro dispatch routine.
+- The W60 Max macro interpreter or report scheduler.
+- A verified MCU architecture, memory map, or safe firmware modification route.
+
+The existing Python tests validate parsers, hashes, and format heuristics. They do not execute the firmware, emulate the sensor, or validate click timing on hardware.
+
+See also [CLICK_DELAY_FEASIBILITY.md](CLICK_DELAY_FEASIBILITY.md), [FIRMWARE_FORMAT.md](FIRMWARE_FORMAT.md), [DEVICE_IDENTIFICATION.md](DEVICE_IDENTIFICATION.md), and [USB_HID_PROTOCOL.md](USB_HID_PROTOCOL.md).
+
+## 4. Comparable projects — what transfers and what does not
+
+### 4.1 CRDRAKO 54H — strongest firmware architecture reference
+
+Source: https://github.com/8e9nQxe/Wireless-Mouse-Firmware-Reverse-Engineering/blob/main/CRDRAKO/CRDRAKO_54H_mouse_firmware_arch_analysis_en.md
+
+The published analysis describes:
+- A sensor path from motion-sample decode through `sensor_irq_thread` and `sensor_motion_callback`.
+- The callback accumulating relative `dx/dy` and forwarding or retaining motion depending on transport readiness.
+- Separate button-edge aggregation and control-event dispatch paths.
+- A distinct macro service/thread and a macro-slot storage table with allocated storage pages and chunked macro data operations.
+
+**Why it helps:** it demonstrates a realistic firmware architecture in which sensor motion, button events, transport/reporting, and macro execution can be separately identified. It gives us a good model for the functions and boundaries to look for in W60 Max.
+
+**What it does not prove:** the report does not establish that CRDRAKO has the exact requested motion-conditioned macro feature. It does not identify W60 Max functions, MCU, addresses, protocol, or macro format. The repository's license status was not confirmed during this review; do not copy code from it.
+
+### 4.2 Attack Shark X3 — strongest reference for host-vs-device macro separation
+
+Sources:
+- https://github.com/prodmutant/Attack-Shark-X3
+- https://github.com/prodmutant/Attack-Shark-X3/blob/main/docs/FINDINGS.md
+- https://github.com/prodmutant/Attack-Shark-X3/blob/main/attackshark/macro.py
+
+The project documents two execution targets:
+- Device-side macros are uploaded to the mouse firmware and, on that specific device, support a restricted keyboard-event representation.
+- Macros that need mouse movement are executed host-side because the examined device macro representation cannot store movement events.
+- Its macro model represents events on a timeline and chooses a target according to what that firmware can represent.
+
+**Why it helps:** this is the key warning for Bloody. Seeing a Macro page or a macro upload operation does not prove that every macro is executed inside the mouse. We must trace the actual WorkShop8 conversion/upload path and confirm where the click/macro is executed.
+
+**What it does not prove:** Attack Shark's two-byte device event format, report IDs, slot behavior, and host runner are specific to that product. None may be transplanted to Bloody. The repository is MIT licensed; no code was copied.
+
+### 4.3 Gloryctl — useful reference for event ordering and delay representation
+
+Source: https://github.com/sammko/gloryctl
+
+The reverse-engineered Glorious mouse protocol describes macros as ordered Up/Down events with per-event millisecond delays, stored in macro banks and bound to buttons.
+
+**Why it helps:** it is a useful conceptual example for preserving event order, release transitions, and delays when a macro is invoked.
+
+**What it does not prove:** it does not document sensor-motion gating, and its event structure and protocol are Glorious-specific. The repository is MIT licensed; no code was copied.
+
+### 4.4 ZMK and other open firmware
+
+ZMK's event/behavior architecture is a general reference for dispatching input events, but it is keyboard firmware rather than a Bloody mouse implementation. It is not a direct source of code for this target.
+
+## 5. Proposed minimal architecture
+
+The gate should be placed at the **existing macro invocation decision point**, after the physical button event is identified but before the existing macro is started.
+
+```text
+Sensor reports relative dx/dy
+          |
+          v
+  update last_motion_time
+          |
+          |                         Physical button event
+          |                                  |
+          v                                  v
+  recent_motion(now) ----------------> existing macro trigger
+                                             |
+                              +--------------+--------------+
+                              |                             |
+                         moving=true                  moving=false
+                              |                             |
+                              v                             v
+                    existing macro runner             normal click path
+                    (unchanged sequence)              (exactly once)
+                              |
+                              v
+                    existing Delay steps
+                    (unchanged)
+```
+
+A minimal state model is:
+
+```text
+on_sensor_sample(dx, dy, now):
+    if dx != 0 or dy != 0:
+        last_motion_time = now
+
+is_moving(now):
+    return last_motion_time is valid
+       and now - last_motion_time <= measured_motion_window
+
+on_existing_macro_trigger(button, now):
+    if is_moving(now):
+        invoke_existing_macro(button)   # no macro edits
+    else:
+        emit_normal_click_once(button)
+```
+
+This is pseudocode only, not a claim that these functions already exist in W60 Max.
+
+### Why a timestamp/window is needed
+
+Checking only whether the current sensor sample has nonzero `dx/dy` at the exact instant of the click can miss motion: the most recent sensor sample may have arrived just before the button event. A recent-motion timestamp bridges that scheduling gap without introducing speed or acceleration logic.
+
+The window must be measured against the real sensor polling cadence and the button-event dispatch latency. It must also be long enough to tolerate normal event ordering but short enough that a click after the mouse has stopped is classified stationary. Do not pick a numeric value until those timings are observed.
+
+### Click and macro event correctness
+
+- The stationary bypass must produce the original click exactly once.
+- The moving path must not also leak the original click if the existing macro replaces it.
+- If the macro engine owns both press and release, the gate must not independently emit a second release.
+- If the firmware delays or schedules button transitions, preserve their order and do not let a release overtake its corresponding press.
+- Rapid repeated clicks, long holds, multiple buttons, and a release arriving before a pending event must be handled according to the existing engine's semantics.
+- Do not change the macro's stored delay values or add a separate delay in the gate.
+
+## 6. Two implementation paths — choose only after proving where the macro runs
+
+### Path A — macro executes inside W60 Max firmware
+
+This is the preferred path if the requirement is that the behavior live inside the mouse.
+
+Required code locations to identify statically:
+1. Sensor sample decode / X-Y delta production.
+2. Motion callback or the earliest common point where valid relative deltas are available.
+3. Physical button-edge detection and aggregation.
+4. Macro trigger selection / macro dispatcher.
+5. Macro interpreter and its existing timer/delay handling.
+6. HID report scheduler for button press/release output.
+
+Implementation concept: update the recent-motion state from the sensor path, then consult it at the macro dispatch point. Keep the macro interpreter unchanged.
+
+**Blocker:** none of those W60 Max routines has been mapped in the current repository. No firmware patch should be attempted until architecture, load address, and control flow are established.
+
+### Path B — macro executes in Bloody's Windows application
+
+If static evidence shows the macro is host-side, the gate belongs in the existing host macro trigger path, not in the mouse firmware.
+
+The host application would need to:
+- read relative motion for the specific Bloody device (for example, a per-device Raw Input stream);
+- timestamp nonzero relative X/Y deltas using a monotonic clock;
+- apply the same recent-motion boolean at the existing macro trigger;
+- bypass the macro and forward one ordinary click when stationary.
+
+This path would require an existing or newly available host application source/integration point. The current repository does not contain the WorkShop8 application source, and the current branch does not yet prove that WorkShop8 uses a host macro runner for this XML.
+
+A host-side prototype can validate the gate policy, but it is **not equivalent** to an onboard firmware feature.
+
+### Hybrid path
+
+If WorkShop8 uploads a macro but also handles some trigger logic on the PC, identify the exact boundary first. Do not assume the XML's `<Software>` field determines execution location by itself.
+
+## 7. Bloody-specific investigation plan — ordered gates
+
+### Gate 1 — identify the actual macro pipeline
+
+- Treat the supplied XML as a WorkShop8-style artifact pending formal schema confirmation; do not treat it as a Bloody7 `.amc` or `.mgn` file.
+- Statically inspect the existing WorkShop8 executable and resources for XML parsing, macro compilation, macro upload, button binding, and host-side playback paths.
+- Compare Bloody7 only as a separate compatibility path because official W60 Max support for Bloody7 does not prove that WorkShop8 and Bloody7 use the same macro representation.
+- Record which parts of the macro are serialized to the device and which are executed on the PC.
+- Do not run the updater, send feature reports, replay captures, or change device configuration during this gate.
+
+**Pass condition:** evidence identifies the trigger path and whether the macro interpreter is device-side, host-side, or hybrid.
+
+### Gate 2 — establish W60 Max hardware and USB identity
+
+- Passively capture standard USB enumeration descriptors: VID, PID, interfaces, endpoints, and HID report descriptors.
+- Keep standard descriptor requests separate from vendor feature reports.
+- Identify the controller from a clear PCB/chip marking or an independent authoritative source.
+- Preserve captures and hashes.
+
+**Pass condition:** exact target identity and descriptor structure are documented from the physical W60 Max, not inferred from V7/W95.
+
+### Gate 3 — establish firmware architecture and address map
+
+- Confirm the actual MCU and instruction set independently.
+- Establish the firmware load/base address from corroborated evidence.
+- Revisit the decoded image only after those are known.
+- Produce a static disassembly with correct architecture and address mapping.
+- Trace call/data references to the sensor path, button path, macro dispatcher, macro interpreter, and report scheduler.
+
+**Pass condition:** the proposed insertion point is identified in W60 Max-specific control flow, not guessed from another mouse.
+
+### Gate 4 — prove the gate policy offline
+
+Before touching device behavior, implement a small host-independent state-machine model and tests for:
+- no motion ever observed -> stationary;
+- nonzero X-only motion -> moving;
+- nonzero Y-only motion -> moving;
+- zero deltas/noise-free sample -> no state refresh;
+- click just inside the measured window -> macro route;
+- click just outside the window -> normal-click route;
+- motion stops -> stationary after expiry;
+- rapid clicks and simultaneous buttons;
+- press/release ordering and exactly-once behavior;
+- existing macro Delay sequence remains byte-for-byte / semantically unchanged.
+
+The test model should use injected timestamps; do not use sleeps or timing-flaky tests.
+
+### Gate 5 — implementation review
+
+Only after Gates 1–4 pass:
+- write a separate design for the exact host or firmware path;
+- prove the original click path and macro path are mutually exclusive for one physical click;
+- preserve a disabled/bypass mode that matches original behavior;
+- define recovery and rollback before any firmware modification;
+- obtain separate authorization for any device-writing or flashing operation.
+
+## 8. Validation matrix for the eventual fix
+
+| Physical input | Recent sensor motion? | Expected route | Required assertion |
+|---|---:|---|---|
+| Click while resting | No | Normal click | One normal click; no macro |
+| Click during X motion | Yes | Existing macro | Macro once; configured Delay unchanged |
+| Click during Y motion | Yes | Existing macro | Same as X motion |
+| Click after motion window expires | No | Normal click | No stale macro trigger |
+| Zero-delta sensor sample | No new motion | No refresh | Does not falsely keep moving active |
+| Rapid click sequence while moving | Yes | Existing macro policy | No duplicate or reordered events |
+| Rapid click sequence while stationary | No | Normal click | No lost/duplicated click |
+| Short press/release | Either | Selected route | Release never overtakes or erases press |
+| Feature disabled | Irrelevant | Original behavior | Byte/behavior-compatible bypass |
+
+Hardware validation, if later authorized, must record raw input timestamps and output report timestamps. A passing offline state-machine test is not proof of firmware timing.
+
+## 9. Current blockers and evidence status
+
+| Item | Status | Consequence |
+|---|---|---|
+| Official W60 Max support in WorkShop8 and upgraded Bloody7 | Documented by official Bloody pages in the existing feasibility report | Supports investigating both software paths |
+| W60 Max sensor model MAX BC3332-A 10K | Official product-page evidence recorded in existing report | Narrows sensor identity, but not driver internals |
+| V7/V7M on-device macro implementation | Documented by Bloodless for its P3305_010 family | Strong sibling evidence only; not W60 Max proof |
+| Sensor and macro paths separated in a mouse firmware | Documented in CRDRAKO 54H analysis | Useful architecture pattern only |
+| Host-vs-device macro distinction | Documented in Attack Shark X3 | Shows why macro execution location must be proven |
+| Ordered macro events with per-event delay | Documented in Gloryctl | Conceptual reference only |
+| W60 Max macro bytecode / upload representation | Unknown | Cannot yet patch or generate a compatible macro |
+| W60 Max sensor X/Y routine | Unknown | Cannot yet implement a device-side motion state |
+| W60 Max macro dispatch location | Unknown | Cannot yet place the gate |
+| W60 Max MCU and flash/load address | Unknown | Cannot safely disassemble or patch |
+| W60 Max USB PID / descriptors | Unknown | Cannot claim sibling protocol compatibility |
+
+## 10. Source and reuse record
+
+- CRDRAKO 54H architecture report: documentation reference only; repository license was not confirmed in this review; no code copied.
+- Attack Shark X3: MIT; architecture and findings consulted; no code copied.
+- Gloryctl: MIT; event-model reference only; no code copied.
+- Bloodless: MIT; V7/V7M protocol reference already recorded in [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md); no code copied.
+- Official Bloody W60 Max product/software pages and third-party WorkShop8 format references are listed in [CLICK_DELAY_FEASIBILITY.md](CLICK_DELAY_FEASIBILITY.md).
+
+No third-party source code was copied into this project.
+
+## 11. Scope and safety record
+
+This document is research and design only. It adds no USB sender, HID feature-report writer, device configuration writer, unlock, SPI, bootloader, firmware flasher, or firmware patch. It does not modify anything under `FW/`.
+
+Do not infer that a feature is safe or supported merely because a sibling mouse has a similar macro editor. Do not make anti-cheat detection claims.

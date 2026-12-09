@@ -8,6 +8,10 @@ The repository contains a candidate XOR decoder, an Intel HEX parser, synthetic 
 
 Original firmware files in `FW/` are immutable. Derived decoded outputs and their hashes are listed in [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md). Vendor executable/DLL redistribution rights are unresolved; see [docs/INVENTORY.md](docs/INVENTORY.md). Their recorded hashes are checked by the branch validation workflow.
 
+## Motion-gated macro research
+
+The current design and evidence assessment for running the existing macro only when the sensor has recently reported physical movement is in [docs/MOTION_GATED_MACRO_RESEARCH.md](docs/MOTION_GATED_MACRO_RESEARCH.md). The feature is architecturally plausible, but W60 Max's macro execution location, sensor path, macro dispatcher, MCU, and firmware address map are not yet established. This is documentation only; no firmware or device writes are included.
+
 ## Validation
 
 From the repository root:

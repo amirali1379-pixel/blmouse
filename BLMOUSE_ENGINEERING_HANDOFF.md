@@ -3,9 +3,10 @@
 **Repository:** https://github.com/amirali1379-pixel/blmouse  
 **Target:** Bloody W60 Max  
 **Working branch:** `fix/handoff-and-firmware-validation`  
+**Current documentation-only research head before this update:** `e030d7b91b0dc0750293d07686caffcb64f2f66c`  
 **Last independently verified baseline implementation:** `33463f63876554a8b1f85060fc81e6067ebe5b8c`  
 **Baseline validation:** Run 8, GitHub Actions run ID `48206535744`, conclusion `success`.  
-**Current change validation:** pending; do not record a new run number or claim a result until Actions completes.
+**Current change validation:** not run by this documentation update; do not claim a new result unless Actions completes.
 
 ## Current verified status
 
@@ -14,6 +15,13 @@ synthetic fixtures, and documentation that separates observations from
 interpretation. The exact W60 Max MCU, flash/load base address, USB PID, HID
 descriptors, and device protocol are **not established**. The ARM/Cortex-M
 interpretation remains a heuristic candidate only.
+
+The motion-gated macro research is documented in
+[docs/MOTION_GATED_MACRO_RESEARCH.md](docs/MOTION_GATED_MACRO_RESEARCH.md).
+The design is to gate the existing macro invocation using recent nonzero
+sensor X/Y motion; it does not add a macro engine or alter the macro's existing
+Delay steps. The location of the W60 Max macro trigger and sensor path remains
+unknown, so this is not yet an implementation-ready firmware patch.
 
 No code that sends USB commands or writes/configures the physical device is
 part of this scope.
@@ -81,6 +89,8 @@ That does not prove a build/version relationship.
 - `tools/firmware_info.py`, `tools/firmware_analyzer.py`: read-only CLI tools.
 - `tests/fixtures/`: synthetic fixtures and `gen_fixtures.py`.
 - `tests/test_firmware.py`: unit tests, including the subprocess JSON CLI test.
+- `docs/MOTION_GATED_MACRO_RESEARCH.md`: comparable projects, exact gate
+  design, Bloody-specific evidence gaps, implementation paths, and test plan.
 - `docs/RESEARCH_SOURCES.md`: research URLs, license/provenance notes, and
   explicit sibling-model limitations.
 - `docs/USB_HID_PROTOCOL.md`: protocol evidence boundaries and passive capture plan.
@@ -129,19 +139,24 @@ log as an artifact.
 
 ## Remaining work — ordered
 
-1. Passively record USB descriptors (VID/PID, interfaces, HID report
-   descriptor) using standard enumeration/`GET_DESCRIPTOR` only; no HID
+1. Statically inspect the WorkShop8 XML import/compile path and determine
+   whether the macro trigger and playback are host-side, device-side, or hybrid.
+2. Passively record USB descriptors (VID/PID, interfaces, HID report
+   descriptor) using standard enumeration/GET_DESCRIPTOR only; no HID
    feature report and no vendor command.
-2. Capture a PCAP of one identification exchange performed by the official
+3. Capture a PCAP of one identification exchange performed by the official
    vendor application; hash the capture and record notes. Capture passively,
    without injection or replay.
-3. Identify the MCU from independent evidence (PCB, descriptors, and/or
+4. Identify the MCU from independent evidence (PCB, descriptors, and/or
    firmware); do not infer it from sibling models.
-4. Complete the `RESEARCH_SOURCES.md` audit: exact URL, commit, license,
-   provenance, and whether any code was used.
-5. Obtain the repository owner's decision about the vendor EXE/DLL files and
-   redistribution rights.
-6. Any capability that writes to the device requires a separate safety review
+5. Establish the firmware load/base address and architecture, then map the
+   sensor X/Y path, button-edge path, macro dispatcher/interpreter, and HID
+   report scheduler.
+6. Prove the recent-motion gate policy with deterministic offline tests before
+   proposing any firmware or host integration.
+7. Complete the research license/provenance audit and vendor binary
+   redistribution-rights review.
+8. Any capability that writes to the device requires a separate safety review
    and is currently outside scope.
 
 ## Milestone checklist
@@ -155,14 +170,15 @@ log as an artifact.
 - [x] Record vendor executable/DLL hashes and redistribution warning.
 - [x] Relocate synthetic fixtures to `tests/fixtures/` and correct generator paths.
 - [x] Run the baseline strict-warning suite on Actions Run 8 (34 tests).
-- [ ] Audit research licenses/provenance.
+- [x] Document motion-gated macro architecture and comparable-project evidence.
+- [ ] Audit all research licenses/provenance.
 - [ ] Capture passive vendor identification exchange.
 - [ ] Capture passive USB descriptors.
 - [ ] Identify the actual MCU and corroborate the flash/load base address.
-- [ ] Establish the meaning of vector-like words and bytes at `0xEB8C` independently.
+- [ ] Map the W60 Max sensor, button, macro, and report paths.
+- [ ] Validate the motion-gate policy with deterministic tests.
 - [ ] Complete the vendor redistribution-rights review.
-- [ ] Validate the current change on the configured Python matrix and record the
-      actual commit, run ID, and test result after a green Actions run.
+- [ ] Validate the current branch head on Actions and record the actual run ID.
 
 **Do not mark hardware identification, complete firmware format, license audit,
 or vendor redistribution review complete until their evidence items are

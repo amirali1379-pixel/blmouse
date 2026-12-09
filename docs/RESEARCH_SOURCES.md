@@ -45,6 +45,29 @@ This register separates source observations, license status, and any use of sour
 - Its LICENSE file states proprietary/all-rights-reserved terms while the README claims MIT. Treat it as proprietary; no code or documentation copied.
 - Only general capture-methodology concepts were considered; none establishes W60 Max behavior.
 
+## 7. 8e9nQxe/Wireless-Mouse-Firmware-Reverse-Engineering — EXISTS, license NOT CONFIRMED
+
+- URL: https://github.com/8e9nQxe/Wireless-Mouse-Firmware-Reverse-Engineering
+- Relevant report: `CRDRAKO/CRDRAKO_54H_mouse_firmware_arch_analysis_en.md`.
+- Scope: CRDRAKO 54H firmware, not Bloody. The report describes sensor motion sample decode/callbacks, relative `dx/dy` accumulation, separate button-edge/event-dispatch paths, and a separate macro service/storage path.
+- Relevance: strongest architectural example for locating the boundary between sensor motion, button events, and macro dispatch.
+- Limits: does not prove the exact requested motion gate exists; no W60 Max identity, opcode, address, or bytecode compatibility. Repository license was not confirmed in this review. Documentation consulted only; no code copied.
+
+## 8. prodmutant/Attack-Shark-X3 — EXISTS, MIT
+
+- URL: https://github.com/prodmutant/Attack-Shark-X3
+- Relevant files: `docs/FINDINGS.md`, `attackshark/macro.py`.
+- Scope: Attack Shark X3 only. Its documentation distinguishes restricted device-side key macros from host-side macros that support mouse movement.
+- Relevance: proves why a macro editor or macro-upload feature does not, by itself, establish where every macro action executes.
+- Limits: its event format, report IDs, slots, firmware behavior, and host runner are device-specific. No code copied.
+
+## 9. sammko/gloryctl — EXISTS, MIT
+
+- URL: https://github.com/sammko/gloryctl
+- Scope: reverse-engineered Glorious mouse HID protocol.
+- Relevance: macro sequences model ordered Up/Down events with per-event millisecond delays; useful for reasoning about event order and delay preservation.
+- Limits: no sensor-motion gate; protocol and event encoding are Glorious-specific. No code copied.
+
 ## Cross-source sibling-model observations — not W60 Max
 
 The following values/patterns are described by at least two independent sibling-model sources in this register. They are evidence about those sibling models only, not confirmed W60 Max constants:
@@ -62,3 +85,7 @@ Values found only in one sibling source (including bootloader re-enumeration PID
 - **Observed filename pattern:** `W60Max_P3332A_528_<core>_<ver>.hexEncode`.
 - **Observed differences:** files 0/1 differ at 9 byte positions; files 2/3 differ at 8 byte positions. The interpretation as builds or versions is not established.
 - A candidate XOR decoder was derived from the supplied files; the complete format and upstream specification remain unknown.
+
+## Source-use policy
+
+The projects above are architecture/protocol references only. No third-party source code has been copied into this repository. Any future reuse requires a separate license, provenance, and hardware-compatibility review.
