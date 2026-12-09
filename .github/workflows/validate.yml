@@ -63,7 +63,7 @@ jobs:
             echo "Python: $(python --version)"
             echo "UTC date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "Command: python3 -W error::ResourceWarning -m unittest discover -s tests -v"
-            python -W error::ResourceWarning -m unittest discover -s tests -v
+            python3 -W error::ResourceWarning -m unittest discover -s tests -v
           } 2>&1 | tee analysis/test_log.txt
 
       - name: Verify derived artifact hashes

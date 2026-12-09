@@ -5,8 +5,7 @@
 **Working branch:** `fix/handoff-and-firmware-validation`  
 **Last independently verified baseline implementation:** `33463f63876554a8b1f85060fc81e6067ebe5b8c`  
 **Baseline validation:** Run 8, GitHub Actions run ID `48206535744`, conclusion `success`.  
-**Current change commit:** `ee2b94c27218166be648509f7f2ae791fb3e7124`  
-**Current change validation:** Run 9, GitHub Actions run ID `48207947434`, conclusion `success` (Python 3.11, 3.13, and 3.15 matrix).
+**Current change validation:** pending; do not record a new run number or claim a result until Actions completes.
 
 ## Current verified status
 
@@ -162,10 +161,8 @@ log as an artifact.
 - [ ] Identify the actual MCU and corroborate the flash/load base address.
 - [ ] Establish the meaning of vector-like words and bytes at `0xEB8C` independently.
 - [ ] Complete the vendor redistribution-rights review.
-- [x] Validate the current change on the configured Python matrix: commit
-      `ee2b94c27218166be648509f7f2ae791fb3e7124`, Run 9 / ID
-      `48207947434`, all three matrix jobs successful; each ran 36 tests and
-      both SHA-256 manifests passed.
+- [ ] Validate the current change on the configured Python matrix and record the
+      actual commit, run ID, and test result after a green Actions run.
 
 **Do not mark hardware identification, complete firmware format, license audit,
 or vendor redistribution review complete until their evidence items are
