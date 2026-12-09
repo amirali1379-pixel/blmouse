@@ -56,7 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m py_compile src/blmouse/*.py tools/*.py tests/test_firmware.py tests/fixtures/gen_fixtures.py
+          python -m py_compile src/blmouse/*.py tools/*.py tests/*.py tests/fixtures/gen_fixtures.py
           python tests/fixtures/gen_fixtures.py
           mkdir -p analysis
           {
