@@ -12,6 +12,10 @@ Original firmware files in `FW/` are immutable. Derived decoded outputs and thei
 
 The catalog of publicly found Bloody/A4Tech mouse reverse-engineering and protocol projects, including exact model scope, source files, macro findings, protocol evidence, license status, and W60 Max relevance, is in [docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md](docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md). It separates verified model-specific findings from sibling-model clues and unavailable/unlicensed sources.
 
+## Bloody family-wide architecture review
+
+The cross-model review of A70, A90, V7/V7M, W95 Max, P85, V8/V8M, W60 Pro/W70 Max, R36 Ultra and related macro-format projects is documented in [docs/BLOODY_FAMILY_ARCHITECTURE_REVIEW.md](docs/BLOODY_FAMILY_ARCHITECTURE_REVIEW.md). It separates shared conventions, model-specific facts, evidence classes, licensing, and unknowns. The strongest current conclusion is that configuration-record patterns recur across some WorkShop 8 wired families, while a universal macro interpreter or sensor-motion path is not established.
+
 ## Motion-gated macro research
 
 The current design and evidence assessment for running the existing macro only when the sensor has recently reported physical movement is in [docs/MOTION_GATED_MACRO_RESEARCH.md](docs/MOTION_GATED_MACRO_RESEARCH.md). The feature is architecturally plausible, but W60 Max's macro execution location, sensor path, macro dispatcher, MCU, and firmware address map are not yet established. This is documentation only; no firmware or device writes are included.
