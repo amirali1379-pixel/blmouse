@@ -40,7 +40,7 @@ def _u64(data: bytes, offset: int) -> int:
 def _cstring(data: bytes, offset: int, limit: int = 4096) -> str:
     if offset < 0 or offset >= len(data):
         raise PEFormatError(f"string offset outside file: 0x{offset:x}")
-    end = data.find(b"\\0", offset, min(len(data), offset + limit))
+    end = data.find(b"\0", offset, min(len(data), offset + limit))
     if end < 0:
         raise PEFormatError(f"unterminated string at file offset 0x{offset:x}")
     return data[offset:end].decode("ascii", errors="replace")
@@ -51,7 +51,7 @@ def parse_pe(data: bytes, *, include_strings: bool = True) -> dict:
     if len(data) < 0x40 or data[:2] != b"MZ":
         raise PEFormatError("missing DOS MZ signature")
     pe_offset = _u32(data, 0x3C)
-    if data[pe_offset:pe_offset + 4] != b"PE\\0\\0":
+    if pe_offset + 4 > len(data) or data[pe_offset:pe_offset + 4] != b"PE\0\0":
         raise PEFormatError("missing PE signature")
 
     coff = pe_offset + 4
@@ -83,7 +83,7 @@ def parse_pe(data: bytes, *, include_strings: bool = True) -> dict:
         offset = section_table + index * 40
         if offset + 40 > len(data):
             raise PEFormatError("truncated section table")
-        raw_name = data[offset:offset + 8].split(b"\\0", 1)[0]
+        raw_name = data[offset:offset + 8].split(b"\0", 1)[0]
         sections.append({
             "name": raw_name.decode("ascii", errors="replace"),
             "virtual_size": _u32(data, offset + 8),
@@ -143,19 +143,19 @@ def parse_pe(data: bytes, *, include_strings: bool = True) -> dict:
     interesting_strings: list[dict] = []
     if include_strings:
         pattern = re.compile(
-            r"macro|\\.amc2?|delay|hid|usb|mouse|button|sensor|p3332a|"
+            r"macro|\.amc2?|delay|hid|usb|mouse|button|sensor|p3332a|"
             r"seriesw60max|kernel[1-4]|profile|gesture|upload|workshop",
             re.IGNORECASE,
         )
         seen: set[tuple[int, str]] = set()
-        for match in re.finditer(rb"[\\x20-\\x7e]{5,}", data):
+        for match in re.finditer(rb"[\x20-\x7e]{5,}", data):
             value = match.group().decode("ascii", errors="replace")
             if pattern.search(value):
                 item = (match.start(), value[:240])
                 if item not in seen:
                     seen.add(item)
                     interesting_strings.append({"offset": item[0], "text": item[1]})
-        wide_pattern = re.compile(rb"(?:[\\x20-\\x7e]\\x00){5,}")
+        wide_pattern = re.compile(rb"(?:[\x20-\x7e]\x00){5,}")
         for match in wide_pattern.finditer(data):
             value = match.group()[::2].decode("ascii", errors="replace")
             if pattern.search(value):
