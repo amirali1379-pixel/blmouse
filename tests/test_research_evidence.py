@@ -51,12 +51,12 @@ class TestBloodyFamilyEvidenceBoundaries(unittest.TestCase):
     def test_physical_sensor_motion_is_distinguished_from_macro_movement(self):
         self.assertIn("physical relative x/y", self.review)
         self.assertIn("macro-generated pointer movement", self.review)
-        self.assertIn("vendor hid button/configuration status", self.review)
+        self.assertIn("vendor hid status report that exposes button/configuration state", self.review)
         self.assertIn("physical relative x/y", self.catalog)
         self.assertIn("not proof of a gate driven by real sensor x/y", self.catalog)
 
     def test_workshop_support_does_not_claim_a_universal_macro_interpreter(self):
-        self.assertIn("does not prove a common macro interpreter", self.sources)
+        self.assertIn("do not prove a common macro interpreter", self.sources)
         self.assertIn("one shared macro interpreter across all bloody mice", self.review)
         self.assertIn("unknown / unsupported", self.review)
         self.assertIn("w60 max macro dispatcher / execution location", self.review)
