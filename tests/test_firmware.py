@@ -211,9 +211,8 @@ class TestRealW60MaxContainers(unittest.TestCase):
             "W60Max_P3332A_528_0_33.hexEncode": "3f565e48d542f2f800c39032b3930888889e534351123c0ffd41e7609252461f",
             "W60Max_P3332A_528_1_33.hexEncode": "e8131b0176b4849d4ac43edb90def1902ee438f85d8bc443d167e1177d7f912e",
             "W60Max_P3332A_528_2_33.hexEncode": "612f91d96d4b0967106a7cb419d23cf561ad4e80ff8b5c414efe23bede9d1e0e",
-            "W60Max_P3332A_528_3.hexEncode": "688639bfca60ccc9bf0442871584da0855f7a83f6cad6b231aa8026939a3bbe4",
+            "W60Max_P3332A_528_3_33.hexEncode": "688639bfca60ccc9bf0442871584da0855f7a83f6cad6b231aa8026939a3bbe4",
         }
-        expected["W60Max_P3332A_528_3_33.hexEncode"] = expected.pop("W60Max_P3332A_528_3.hexEncode")
         for name, digest in expected.items():
             with self.subTest(file=name):
                 self.assertEqual(integrity.sha256_file(str(FW / name)), digest)
