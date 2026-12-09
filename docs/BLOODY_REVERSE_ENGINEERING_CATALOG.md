@@ -232,3 +232,17 @@ Claimed repository URL: https://github.com/Vakarux12/bloody-sn8encode-re
 This is the set of public, discoverable projects found and inspected in this research pass. It is not a guarantee that no private, deleted, unindexed, or non-GitHub project exists. Search coverage includes GitHub and GitLab references surfaced by public source links. Update the catalog when new source repositories, captures, or model-specific writeups are found.
 
 No third-party code has been copied. This catalog is research metadata and links only. Firmware images distributed by upstream projects remain subject to their original copyright and license terms.
+
+
+## 13. High-relevance lineage reference — A60cir / Bloody7 / Sonix SN8 / P3332A
+
+Repository lead: https://githubhelp.com/Vakarux12/bloody-sn8encode-re  
+Claimed upstream repository: https://github.com/Vakarux12/bloody-sn8encode-re
+
+A cached public README describes an A60cir/Acir2 target (09da:72e7) with Sonix SN8 MCU and P3332A sensor, plus reverse engineering of Bloody7 HID configuration, Bloody7 macro/config file encryption, and .sn8encode5 firmware containers. It claims findings generalize across Bloody7 models and reports 287 firmware images decoded. Direct GitHub API/raw source currently returns 404, so treat all project-specific technical details as cached README claims, not independently verified source evidence. License is unknown.
+
+Why this matters to W60 Max: official Bloody documentation identifies W60 Max's sensor as MAX BC3332-A; the user's supplied W60 Max firmware filenames contain P3332A. This makes A60cir one of the closest known lineage-adjacent RE references. The shared sensor designation and Bloody software family make its methodology highly relevant. They do not establish same MCU, same firmware container, same HID protocol or same macro interpreter.
+
+Cross-check: OpenBlood independently documents WorkShop's 62 wired firmware-family identifiers and 3 Sonix controller variants; only A70/SN8F22E88B was physically checked by that project. This supports broad shared WorkShop configuration conventions while warning against assuming a single MCU.
+
+No code or cipher implementation copied. Do not port A60cir .sn8encode5 AES, HID opcodes, addresses or bytecode to W60 Max without direct evidence.
