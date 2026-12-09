@@ -170,3 +170,43 @@ If the evidence shows the macro runs host-side, stop firmware patch research and
 ## 7. Safety record
 
 This roadmap is research-only. No device was contacted, no USB traffic was sent, no vendor binary was executed, no source code was copied, and no file under `FW/` was changed.
+
+
+## 8. P1 progress — first static pass over the exact WorkShop8 executable
+
+**Binary:** `BloodyWorkShop8.exe`  
+**Size:** 23,218,712 bytes  
+**SHA-256:** `ecc019f4470977ae47e7145ef4a1296f1a0435ed1d310a0c4f763a1441ab9ae1` (matches the repository inventory)  
+**PE timestamp field:** `1794367161` = 2026-11-11 03:19:21 UTC. This PE timestamp is not, by itself, a product-version assertion.  
+**Static PE facts:** machine `0x014C` (I386), PE32 optional header `0x010B`, 9 sections, image base `0x00400000`, entry RVA `0x64F0`.
+
+### Directly observed in the import table
+
+- `HID.DLL`: `HidD_GetFeature`, `HidD_SetFeature`, `HidP_GetCaps`, plus preparsed-data and device-attribute helpers.
+- `USER32.DLL`: `SetWindowsHookExW`, `GetCursorPos`, `GetAsyncKeyState`, `SendInput`, `mouse_event`, and ordinary message-loop APIs.
+- The same executable has a `TmouseGestures` / `TformMouseGesturesDialog` subsystem. These APIs and class names establish host-side input/gesture code exists in WorkShop8; they do **not** prove that the W60 Max macro runner uses that code or that the input source is physical per-device X/Y.
+- No direct `GetRawInputData` or `RegisterRawInputDevices` import appeared in this first import-table pass. This is not proof they are absent from all runtime paths; dynamic resolution and alternate input paths have not been ruled out.
+
+### Macro/editor metadata strings
+
+The binary contains these exact class/type strings:
+- `TdbAccountMacrosProcessor`
+- `TdbMacroFileListingThread`
+- `TmacroeditRecordForm`
+- `TmacroeditStatementForm`
+- `TtabMacroEdit3`
+- `TodmbDelayBrick`, `TodmeDelaySet`, and `TultracomboDelay`
+
+It also contains the suffix strings `.amc` and `.amc2`, and a `TestMacro\\TestMacro.amc` path string. This proves those names occur in the binary; it does not yet prove which exact format W60 Max's current Macro UI imports, which is uploaded, or how a macro is invoked.
+
+### Interpretation and next static trace
+
+This confirms a useful decomposition for P1:
+1. Macro account/file listing and editor data structures exist.
+2. Delay-specific editor/data classes exist.
+3. HID feature-report query/set APIs exist in the same executable.
+4. A separate host-side global input hook / event injection subsystem exists.
+
+The next reverse-engineering task is to map the data/control flow between these components: identify the macro import parser and event model, trace macro serialization/binding, and locate the code path that calls the HID feature-report helpers or a host-side runner. The current metadata does not yet establish the actual execution location.
+
+A read-only parser is now available at `tools/pe_static_inventory.py`; it reads headers, sections, imports and selected strings without loading or executing the executable. Its regression tests pin the exact binary hash and the observed metadata/import/string boundaries.
