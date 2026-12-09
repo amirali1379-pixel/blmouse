@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 SN8_XOR_KEY = bytes.fromhex("a8f3737d")
-W60MAX_IMAGE_SIZE = 60336
+W60MAX_IMAGE_SIZE = 0xEBB0
 W60MAX_HEADER = bytes.fromhex("5ab66b7f")
 W60MAX_SP = 0x200003E0
 W60MAX_RESET = 0x000780F5
@@ -267,7 +267,8 @@ class Sn8ContainerAnalysis:
     raw_entropy: float
     decoded_entropy: float
     vector: VectorTableARM
-    version_hint: Optional[str]
+    bytes_at_0xEB8C: Optional[str]
+    reset_within_image: bool
     notes: list[str] = field(default_factory=list)
 
 
@@ -277,11 +278,11 @@ def analyze_sn8_container(path: str, data: bytes) -> Sn8ContainerAnalysis:
         raise ValueError("input does not match the observed W60 Max XOR-container signatures")
     decoded = sn8_decode(data)
     vector = VectorTableARM.parse(decoded)
-    version_hint = None
+    bytes_at_0xEB8C = None
     if len(decoded) >= 0xEB90:
-        version_bytes = decoded[0xEB8C:0xEB90]
-        if all(0x30 <= byte <= 0x39 for byte in version_bytes):
-            version_hint = version_bytes.decode("ascii")
+        bytes_at_0xEB8C = decoded[0xEB8C:0xEB90].hex(" ").upper()
+    reset_address = None if vector.reset is None else (vector.reset & ~1)
+    reset_within_image = reset_address is not None and reset_address < len(decoded)
     return Sn8ContainerAnalysis(
         path=path,
         raw_sha256=hashlib.sha256(data).hexdigest(),
@@ -289,7 +290,8 @@ def analyze_sn8_container(path: str, data: bytes) -> Sn8ContainerAnalysis:
         raw_entropy=entropy(data),
         decoded_entropy=entropy(decoded),
         vector=vector,
-        version_hint=version_hint,
+        bytes_at_0xEB8C=bytes_at_0xEB8C,
+        reset_within_image=reset_within_image,
         notes=[
             "decoded with repeating XOR key A8 F3 73 7D",
             "W60 Max header and vector signatures validated before analysis",
