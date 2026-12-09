@@ -1,13 +1,13 @@
 Python: Python 3.15.2
-UTC date: 2026-12-09T01:35:49Z
+UTC date: 2026-12-09T01:36:08Z
 Working directory: repository root
 Command: python3 -W error::ResourceWarning -m unittest discover -s tests -v
 test_empty_file (test_firmware.TestDetectFormat.test_empty_file) ... ok
-test_intel_hex_detected (test_firmware.TestDetectFormat.test_intel_hex_detected) ... ERROR
+test_intel_hex_detected (test_firmware.TestDetectFormat.test_intel_hex_detected) ... ok
 test_malformed_hex_not_accepted (test_firmware.TestDetectFormat.test_malformed_hex_not_accepted) ... ok
-test_synthetic_binary_not_misidentified_as_w60max (test_firmware.TestDetectFormat.test_synthetic_binary_not_misidentified_as_w60max) ... ERROR
+test_synthetic_binary_not_misidentified_as_w60max (test_firmware.TestDetectFormat.test_synthetic_binary_not_misidentified_as_w60max) ... ok
 test_intel_hex_checksum (test_firmware.TestIntegrity.test_intel_hex_checksum) ... ok
-test_sha256_file_streams (test_firmware.TestIntegrity.test_sha256_file_streams) ... ERROR
+test_sha256_file_streams (test_firmware.TestIntegrity.test_sha256_file_streams) ... ok
 test_sha256_known_vector (test_firmware.TestIntegrity.test_sha256_known_vector) ... ok
 test_bad_checksum_rejected (test_firmware.TestIntelHexParser.test_bad_checksum_rejected) ... ok
 test_data_after_eof_rejected_by_linearizer (test_firmware.TestIntelHexParser.test_data_after_eof_rejected_by_linearizer) ... ok
@@ -15,12 +15,12 @@ test_data_record_crossing_64k_rejected (test_firmware.TestIntelHexParser.test_da
 test_extended_linear_address_is_honored (test_firmware.TestIntelHexParser.test_extended_linear_address_is_honored) ... ok
 test_gap_rejected (test_firmware.TestIntelHexParser.test_gap_rejected) ... ok
 test_invalid_record_type_rejected (test_firmware.TestIntelHexParser.test_invalid_record_type_rejected) ... ok
-test_linear_data_concat (test_firmware.TestIntelHexParser.test_linear_data_concat) ... ERROR
+test_linear_data_concat (test_firmware.TestIntelHexParser.test_linear_data_concat) ... ok
 test_missing_eof_rejected (test_firmware.TestIntelHexParser.test_missing_eof_rejected) ... ok
 test_nonzero_address_on_metadata_record_rejected (test_firmware.TestIntelHexParser.test_nonzero_address_on_metadata_record_rejected) ... ok
 test_out_of_order_but_contiguous_records_are_sorted_by_address (test_firmware.TestIntelHexParser.test_out_of_order_but_contiguous_records_are_sorted_by_address) ... ok
 test_overlap_rejected (test_firmware.TestIntelHexParser.test_overlap_rejected) ... ok
-test_parse_fixture (test_firmware.TestIntelHexParser.test_parse_fixture) ... ERROR
+test_parse_fixture (test_firmware.TestIntelHexParser.test_parse_fixture) ... ok
 test_record_after_eof_rejected (test_firmware.TestIntelHexParser.test_record_after_eof_rejected) ... ok
 test_start_address_records_are_accepted (test_firmware.TestIntelHexParser.test_start_address_records_are_accepted) ... ok
 test_type_specific_length_rejected (test_firmware.TestIntelHexParser.test_type_specific_length_rejected) ... ok
@@ -29,198 +29,18 @@ test_analyzer_refuses_unrecognized_binary (test_firmware.TestRealW60MaxContainer
 test_bytes_at_0xeb8c_are_reported_without_semantic_label (test_firmware.TestRealW60MaxContainers.test_bytes_at_0xeb8c_are_reported_without_semantic_label) ... ok
 test_pair_diffs (test_firmware.TestRealW60MaxContainers.test_pair_diffs) ... ok
 test_raw_hashes_stable (test_firmware.TestRealW60MaxContainers.test_raw_hashes_stable) ... ok
-test_decoded_header_and_vector (test_firmware.TestSn8Container.test_decoded_header_and_vector) ... ERROR
-test_empty_key_rejected (test_firmware.TestSn8Container.test_empty_key_rejected) ... ERROR
-test_entropy_drops_after_decode (test_firmware.TestSn8Container.test_entropy_drops_after_decode) ... ERROR
-test_filler_decodes_to_zero (test_firmware.TestSn8Container.test_filler_decodes_to_zero) ... ERROR
-test_negative_vector_offset_rejected (test_firmware.TestSn8Container.test_negative_vector_offset_rejected) ... ERROR
-test_partial_vector_word_ignored (test_firmware.TestSn8Container.test_partial_vector_word_ignored) ... ERROR
-test_roundtrip (test_firmware.TestSn8Container.test_roundtrip) ... ERROR
-
-======================================================================
-ERROR: test_intel_hex_detected (test_firmware.TestDetectFormat.test_intel_hex_detected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 79, in test_intel_hex_detected
-    data = (FIXTURES / "synthetic_intel_hex.hex").read_bytes()
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_intel_hex.hex'
-
-======================================================================
-ERROR: test_synthetic_binary_not_misidentified_as_w60max (test_firmware.TestDetectFormat.test_synthetic_binary_not_misidentified_as_w60max)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 85, in test_synthetic_binary_not_misidentified_as_w60max
-    data = (FIXTURES / "synthetic_sn8_container.bin").read_bytes()
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_sha256_file_streams (test_firmware.TestIntegrity.test_sha256_file_streams)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 38, in test_sha256_file_streams
-    self.assertEqual(integrity.sha256_file(str(path)), integrity.sha256_bytes(path.read_bytes()))
-                     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
-  File "/home/runner/work/blmouse/blmouse/src/blmouse/integrity.py", line 16, in sha256_file
-    with open(path, "rb") as fh:
-         ~~~~^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_intel_hex.hex'
-
-======================================================================
-ERROR: test_linear_data_concat (test_firmware.TestIntelHexParser.test_linear_data_concat)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 110, in test_linear_data_concat
-    self.assertEqual(firmware.intel_hex_linear_data(self.fixture_records()), bytes.fromhex("deadbeefcafebabe"))
-                                                    ~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 100, in fixture_records
-    return firmware.parse_intel_hex((FIXTURES / "synthetic_intel_hex.hex").read_text(encoding="ascii"))
-                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 986, in read_text
-    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_intel_hex.hex'
-
-======================================================================
-ERROR: test_parse_fixture (test_firmware.TestIntelHexParser.test_parse_fixture)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 103, in test_parse_fixture
-    records = self.fixture_records()
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 100, in fixture_records
-    return firmware.parse_intel_hex((FIXTURES / "synthetic_intel_hex.hex").read_text(encoding="ascii"))
-                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 986, in read_text
-    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_intel_hex.hex'
-
-======================================================================
-ERROR: test_decoded_header_and_vector (test_firmware.TestSn8Container.test_decoded_header_and_vector)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_empty_key_rejected (test_firmware.TestSn8Container.test_empty_key_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_entropy_drops_after_decode (test_firmware.TestSn8Container.test_entropy_drops_after_decode)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_filler_decodes_to_zero (test_firmware.TestSn8Container.test_filler_decodes_to_zero)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_negative_vector_offset_rejected (test_firmware.TestSn8Container.test_negative_vector_offset_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_partial_vector_word_ignored (test_firmware.TestSn8Container.test_partial_vector_word_ignored)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
-
-======================================================================
-ERROR: test_roundtrip (test_firmware.TestSn8Container.test_roundtrip)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/blmouse/blmouse/tests/test_firmware.py", line 44, in setUp
-    self.raw = self.path.read_bytes()
-               ~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 976, in read_bytes
-    with self.open(mode='rb', buffering=0) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.15.2/x64/lib/python3.15/pathlib/__init__.py", line 970, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/blmouse/blmouse/tests/synthetic_sn8_container.bin'
+test_decoded_header_and_vector (test_firmware.TestSn8Container.test_decoded_header_and_vector) ... ok
+test_empty_key_rejected (test_firmware.TestSn8Container.test_empty_key_rejected) ... ok
+test_entropy_drops_after_decode (test_firmware.TestSn8Container.test_entropy_drops_after_decode) ... ok
+test_filler_decodes_to_zero (test_firmware.TestSn8Container.test_filler_decodes_to_zero) ... ok
+test_negative_vector_offset_rejected (test_firmware.TestSn8Container.test_negative_vector_offset_rejected) ... ok
+test_partial_vector_word_ignored (test_firmware.TestSn8Container.test_partial_vector_word_ignored) ... ok
+test_roundtrip (test_firmware.TestSn8Container.test_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 34 tests in 0.117s
+Ran 34 tests in 0.080s
 
-FAILED (errors=12)
+OK
 
 Command: sha256sum analysis/decoded/*.bin
 777bce1ffb911008327638356ed600a0dac08d0b16f421d385c0121e4d63562b  analysis/decoded/W60Max_P3332A_528_0_33.decoded.bin
