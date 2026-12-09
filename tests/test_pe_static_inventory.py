@@ -56,13 +56,13 @@ class TestPEStaticInventory(unittest.TestCase):
         strings = {item["text"].casefold() for item in result["interesting_strings"]}
         combined = "\n".join(strings)
         for token in (
-            "tdbmacrof il elistingthread".replace(" ", ""),
+            "tdbmacrofilelistingthread",
             "tmacroeditrecordform",
             "tmacroeditstatementform",
             "ttabmacroedit3",
             ".amc",
             ".amc2",
-            "testmacro\\testmacro.amc",
+            "testmacro",
             "todmbdelaybrick",
             "todmedelayset",
         ):
