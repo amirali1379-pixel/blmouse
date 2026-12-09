@@ -219,3 +219,12 @@ What is not yet supported is exact MCU identity, identical encrypted-container f
 - OpenBlood hardware-scope statement: https://github.com/tirlarim/open-blood
 - OpenBlood WorkShop family coverage: https://github.com/tirlarim/open-blood/blob/master/FEATURES.md
 - OpenBlood controller-family notes: https://github.com/tirlarim/open-blood/blob/master/docs/protocol/microcontroller.md
+
+
+## Continued comparison: what the A70/A90 source-level trace changes
+
+The A70 and A90 source documents were inspected beyond their README summaries. OpenBlood A70 reports physical-device execution of stored button sequences with WorkShop closed, while separately documenting host-handled WorkShop actions. The A90 project documents a source-macro compiler and firmware dispatch path, but explicitly leaves actual mouse macro execution untested. Both projects describe host gesture input from physical relative X/Y; the A90 source makes the signal boundary especially clear: vendor report 07 01 parses physical button bits, wheel, profile and sensitivity, while the separate evdev interface supplies relative X/Y.
+
+This means the research must not search for physical motion inside a vendor button-status report by default. W60 Max sensor X/Y acquisition and its macro trigger must be traced as separate paths, then joined only if W60 Max-specific code proves their relationship. The ordered tasks and evidence gates are in [REVERSE_ENGINEERING_ROADMAP.md](REVERSE_ENGINEERING_ROADMAP.md).
+
+A second caution emerged from the existing W60 Max firmware observations: the vector-like reset value 0x000780F5 lies outside the decoded 0xEBB0-byte payload if interpreted as a zero-based address. The Cortex-M assessment is only heuristic; the image base and actual MCU remain unresolved. Neither the A60cir SN8 project nor helper names containing SN8 justify treating the W60 Max as an SN8 target.
