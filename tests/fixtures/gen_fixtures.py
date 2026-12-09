@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 
 HERE = os.path.dirname(__file__)
-FIXTURES = os.path.join(HERE, "fixtures")
+FIXTURES = HERE
 
 
 def make_synthetic_sn8_container() -> bytes:
@@ -52,9 +52,9 @@ def make_synthetic_intel_hex() -> bytes:
 def main() -> None:
     os.makedirs(FIXTURES, exist_ok=True)
     sn8 = make_synthetic_sn8_container()
-    open(os.path.join(FIXTURES, "synthetic_sn8_container.bin"), "wb").write(sn8)
+    with open(os.path.join(FIXTURES, "synthetic_sn8_container.bin"), "wb") as stream:\n        stream.write(sn8)
     hexf = make_synthetic_intel_hex()
-    open(os.path.join(FIXTURES, "synthetic_intel_hex.hex"), "wb").write(hexf)
+    with open(os.path.join(FIXTURES, "synthetic_intel_hex.hex"), "wb") as stream:\n        stream.write(hexf)
     print("fixtures written:", os.listdir(FIXTURES))
 
 
