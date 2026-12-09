@@ -77,7 +77,7 @@ class TestBloodyFamilyEvidenceBoundaries(unittest.TestCase):
     def test_a90_vendor_status_is_not_claimed_as_sensor_motion(self):
         self.assertIn("report `07 01`", self.roadmap)
         self.assertIn("does not parse physical x/y", self.roadmap)
-        self.assertIn("separate evdev input interface", self.roadmap)
+        self.assertIn("separate evdev mouse interface", self.roadmap)
 
     def test_w60_max_architecture_is_not_assumed_to_be_sn8_or_cortex_m(self):
         self.assertIn("0x000780f5", self.roadmap)
