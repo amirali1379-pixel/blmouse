@@ -1,29 +1,25 @@
-"""Firmware format detection and decoding (read-only).
+"""Evidence-based, read-only firmware inspection helpers.
 
-Formats understood so far, with evidence per file:
+The W60 Max XOR transform is recognized only when the decoded bytes match
+multiple observed W60 Max signatures (length, header, and vector words).
+Unknown binary files are never assumed to use this transform.
 
-- ``sn8encode5``-style XOR container (W60 Max ``.hexEncode`` files):
-  XOR with repeating 4-byte key ``A8 F3 73 7D`` starting at file offset 0.
-  Evidence: filler bytes decode to 0x00 runs; decoded image begins with a
-  Cortex-M vector table (SP=0x200003E0, Reset=0x000780F5 thumb, HardFault
-  0xED); entropy drops 6.90 -> 6.33; version digits appear as ASCII
-  ('2'->'3', '0'->'1') near end of image.
-- Intel HEX (text) — parsed record by record.
-
-Nothing here writes firmware; decoding produces new bytes in memory only.
+Intel HEX parsing follows record-type length/address rules, requires one EOF
+record, and rejects records after EOF. No function in this module writes FW.
 """
-
 from __future__ import annotations
 
+import collections
 import hashlib
 import math
-import collections
 from dataclasses import dataclass, field
 from typing import Optional
 
-# Key derived from the W60 Max container's own filler pattern:
-# the container repeats A8 F3 73 7D wherever the plaintext is 0x00.
 SN8_XOR_KEY = bytes.fromhex("a8f3737d")
+W60MAX_IMAGE_SIZE = 0xEBB0
+W60MAX_HEADER = bytes.fromhex("5ab66b7f")
+W60MAX_SP = 0x200003E0
+W60MAX_RESET = 0x000780F5
 
 
 @dataclass
@@ -36,73 +32,45 @@ class FirmwareInfo:
 
     def as_dict(self) -> dict:
         return {
-            "path": self.path,
-            "size": self.size,
-            "sha256": self.sha256,
-            "detected_format": self.detected_format,
-            "notes": self.notes,
+            "path": self.path, "size": self.size, "sha256": self.sha256,
+            "detected_format": self.detected_format, "notes": self.notes,
         }
 
 
 def entropy(data: bytes) -> float:
-    """Shannon entropy in bits/byte of a bytes object."""
     if not data:
         return 0.0
     counts = collections.Counter(data)
     n = len(data)
-    return -sum((c / n) * math.log2(c / n) for c in counts.values())
-
-
-def detect_format(data: bytes) -> tuple[str, list[str]]:
-    """Classify firmware bytes with the evidence we can actually see.
-
-    Returns (format, notes). Never guesses beyond observed signatures.
-    """
-    notes: list[str] = []
-    head = data[:64]
-    if data.startswith(b":") and all(b in b"0123456789abcdefABCDEF:\r\n" for b in data[:512]):
-        notes.append("leading ':' and hex/CR/LF-only first 512 bytes")
-        return "intel-hex", notes
-    printable = sum(1 for b in head if 0x20 <= b < 0x7F)
-    if printable == len(head):
-        notes.append("first 64 bytes fully printable ASCII")
-        return "text-unknown", notes
-    # binary containers: report entropy and periodicity observation only
-    ent = entropy(data)
-    notes.append(f"entropy {ent:.3f} bits/byte")
-    # periodic filler detection: dominant byte pattern with period 4
-    freq = collections.Counter(data)
-    if freq:
-        top = freq.most_common(4)
-        notes.append("top bytes: " + ", ".join(f"{b:#04x}:{c}" for b, c in top))
-    return "binary-container", notes
+    return -sum((count / n) * math.log2(count / n) for count in counts.values())
 
 
 def sn8_decode(data: bytes, key: bytes = SN8_XOR_KEY) -> bytes:
-    """Decode an sn8encode5-style XOR container (never modifies input)."""
-    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
+    """Apply the repeating-key XOR transform to a copy of the input."""
+    if not key:
+        raise ValueError("XOR key must not be empty")
+    return bytes(byte ^ key[index % len(key)] for index, byte in enumerate(data))
 
 
 def sn8_encode(data: bytes, key: bytes = SN8_XOR_KEY) -> bytes:
-    """Re-encode plaintext into the XOR container (for round-trip tests)."""
-    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
+    """XOR is symmetric; this helper exists for codec/fixture tests only."""
+    return sn8_decode(data, key)
 
 
 @dataclass
 class VectorTableARM:
-    """Initial Cortex-M vector-table words of a decoded image.
-
-    In the W60 Max container layout the image starts with a 4-byte header
-    magic; the vector table itself begins at offset 4.
-    """
-
+    """Initial Cortex-M vector words; W60 Max's table starts at offset 4."""
     words: list[int] = field(default_factory=list)
 
     @classmethod
     def parse(cls, image: bytes, max_words: int = 16, offset: int = 4) -> "VectorTableARM":
-        words: list[int] = []
-        for i in range(offset, min(len(image), offset + max_words * 4), 4):
-            words.append(int.from_bytes(image[i : i + 4], "little"))
+        if offset < 0 or max_words < 0:
+            raise ValueError("offset and max_words must be non-negative")
+        end = min(len(image), offset + max_words * 4)
+        words = [
+            int.from_bytes(image[pos:pos + 4], "little")
+            for pos in range(offset, end - 3, 4)
+        ]
         return cls(words=words)
 
     @property
@@ -114,11 +82,113 @@ class VectorTableARM:
         return self.words[1] if len(self.words) > 1 else None
 
     def looks_like_cortex_m(self) -> bool:
-        """Heuristic: SP in SRAM (0x2000_0000 range) and odd Reset (Thumb)."""
-        sp, rst = self.sp, self.reset
-        if sp is None or rst is None:
-            return False
-        return 0x20000000 <= sp < 0x20400000 and (rst & 1) == 1 and rst < 0x20000000
+        sp, reset = self.sp, self.reset
+        return (
+            sp is not None and reset is not None
+            and 0x20000000 <= sp < 0x20400000
+            and bool(reset & 1) and reset < 0x20000000
+        )
+
+
+def is_w60max_xor_container(data: bytes) -> bool:
+    """Return true only for the multi-signature W60 Max image observed here.
+
+    This is deliberately not a generic SN8/Sonix format detector. It validates
+    the exact file length, decoded four-byte header, and two vector words.
+    """
+    if len(data) != W60MAX_IMAGE_SIZE:
+        return False
+    decoded = sn8_decode(data)
+    if decoded[:4] != W60MAX_HEADER:
+        return False
+    vector = VectorTableARM.parse(decoded, max_words=2, offset=4)
+    return vector.sp == W60MAX_SP and vector.reset == W60MAX_RESET
+
+
+def _parse_intel_hex_records(text: str) -> list["IntelHexRecord"]:
+    records: list[IntelHexRecord] = []
+    eof_seen = False
+    nonempty_seen = False
+
+    expected_lengths = {1: 0, 2: 2, 3: 4, 4: 2, 5: 4}
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            continue
+        if eof_seen:
+            raise ValueError(f"line {lineno}: record found after EOF")
+        nonempty_seen = True
+        if not line.startswith(":"):
+            raise ValueError(f"line {lineno}: does not start with ':'")
+        if len(line) % 2 == 0:
+            raise ValueError(f"line {lineno}: hex record has an odd number of digits")
+        try:
+            raw_record = bytes.fromhex(line[1:])
+        except ValueError as exc:
+            raise ValueError(f"line {lineno}: non-hex characters") from exc
+        if len(raw_record) < 5:
+            raise ValueError(f"line {lineno}: record too short")
+
+        length, addr_hi, addr_lo, rectype = raw_record[:4]
+        address = (addr_hi << 8) | addr_lo
+        if len(raw_record) != length + 5:
+            raise ValueError(f"line {lineno}: byte count does not match record size")
+        if sum(raw_record) & 0xFF:
+            raise ValueError(f"line {lineno}: checksum mismatch")
+        if rectype not in range(6):
+            raise ValueError(f"line {lineno}: unsupported record type 0x{rectype:02x}")
+        if rectype in expected_lengths and length != expected_lengths[rectype]:
+            raise ValueError(
+                f"line {lineno}: record type {rectype:02X} requires "
+                f"{expected_lengths[rectype]} data bytes, got {length}"
+            )
+        if rectype != 0 and address != 0:
+            raise ValueError(f"line {lineno}: address must be zero for record type {rectype:02X}")
+        if rectype == 0 and address + length > 0x10000:
+            raise ValueError(f"line {lineno}: data record crosses 64-KiB boundary")
+
+        data = raw_record[4:-1]
+        checksum = raw_record[-1]
+        records.append(IntelHexRecord(length, address, rectype, data, checksum))
+        if rectype == 1:
+            eof_seen = True
+
+    if not nonempty_seen:
+        raise ValueError("Intel HEX input is empty")
+    if not eof_seen:
+        raise ValueError("Intel HEX EOF record is missing")
+    return records
+
+
+def detect_format(data: bytes) -> tuple[str, list[str]]:
+    """Classify only formats supported by positive structural evidence."""
+    notes: list[str] = []
+    if data.startswith(b":"):
+        try:
+            _parse_intel_hex_records(data.decode("ascii"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            notes.append(f"starts with ':' but is not valid Intel HEX: {exc}")
+        else:
+            notes.append("valid Intel HEX records, checksums, and EOF")
+            return "intel-hex", notes
+
+    if is_w60max_xor_container(data):
+        decoded = sn8_decode(data)
+        notes.extend([
+            "60336-byte image matches observed W60 Max XOR-decoded header",
+            f"decoded vector SP={W60MAX_SP:#x}, Reset={W60MAX_RESET:#x}",
+            f"raw entropy {entropy(data):.3f}; decoded entropy {entropy(decoded):.3f} bits/byte",
+        ])
+        return "w60max-xor-container", notes
+
+    if data:
+        sample = data[:64]
+        if all(0x20 <= byte < 0x7F or byte in (9, 10, 13) for byte in sample):
+            notes.append("printable leading bytes; format not identified")
+            return "text-unknown", notes
+        notes.append(f"unclassified binary; entropy {entropy(data):.3f} bits/byte")
+        return "binary-unknown", notes
+    return "empty", ["empty file"]
 
 
 @dataclass
@@ -131,101 +201,111 @@ class IntelHexRecord:
 
 
 def parse_intel_hex(text: str) -> list[IntelHexRecord]:
-    """Parse Intel HEX text into records, validating record checksums.
-
-    Raises ValueError on malformed records or checksum mismatch.
-    """
-    records: list[IntelHexRecord] = []
-    for lineno, raw in enumerate(text.splitlines(), 1):
-        line = raw.strip()
-        if not line:
-            continue
-        if not line.startswith(":"):
-            raise ValueError(f"line {lineno}: does not start with ':'")
-        try:
-            rec_bytes = bytes.fromhex(line[1:])
-        except ValueError:
-            raise ValueError(f"line {lineno}: non-hex characters")
-        if len(rec_bytes) < 5:
-            raise ValueError(f"line {lineno}: record too short")
-        length, addr_hi, addr_lo, rectype = rec_bytes[0:4]
-        addr = (addr_hi << 8) | addr_lo
-        data = rec_bytes[4 : 4 + length]
-        checksum = rec_bytes[-1]
-        if len(rec_bytes) != 5 + length:
-            raise ValueError(f"line {lineno}: length field does not match record size")
-        if (-sum(rec_bytes[:-1])) & 0xFF != checksum:
-            raise ValueError(f"line {lineno}: checksum mismatch")
-        records.append(IntelHexRecord(length, addr, rectype, data, checksum))
-    return records
+    """Parse strict Intel HEX records, including required terminal EOF."""
+    return _parse_intel_hex_records(text)
 
 
 def intel_hex_linear_data(records: list[IntelHexRecord]) -> bytes:
-    """Concatenate data records honoring 02/04 extended-address records.
+    """Return contiguous data bytes in address order, honoring type 02/04 bases.
 
-    Gaps between records are not filled; result is only meaningful when
-    the records are contiguous (use with care).
+    Start-address records (03/05) are metadata and do not contribute bytes.
+    Any overlap or address gap is rejected rather than silently concatenated.
     """
     base = 0
-    out = bytearray()
-    expect_next = None
-    for rec in records:
+    memory: dict[int, int] = {}
+    eof_seen = False
+    for index, rec in enumerate(records):
+        if eof_seen:
+            raise ValueError("record found after EOF")
         if rec.rectype == 0:
-            addr = base + rec.address
-            if expect_next is not None and addr != expect_next:
-                raise ValueError(f"gap or overlap at 0x{addr:x} (expected 0x{expect_next:x})")
-            out += rec.data
-            expect_next = addr + len(rec.data)
+            start = base + rec.address
+            for offset, byte in enumerate(rec.data):
+                absolute = start + offset
+                if absolute in memory:
+                    raise ValueError(f"overlapping data at 0x{absolute:x}")
+                memory[absolute] = byte
         elif rec.rectype == 1:
-            break
+            if rec.length != 0 or rec.address != 0:
+                raise ValueError("malformed EOF record")
+            eof_seen = True
+            if index != len(records) - 1:
+                raise ValueError("record found after EOF")
         elif rec.rectype == 2:
-            seg = int.from_bytes(rec.data, "big") << 4
-            base = seg
-            expect_next = None
+            if rec.length != 2 or rec.address != 0:
+                raise ValueError("malformed extended segment address record")
+            base = int.from_bytes(rec.data, "big") << 4
         elif rec.rectype == 4:
+            if rec.length != 2 or rec.address != 0:
+                raise ValueError("malformed extended linear address record")
             base = int.from_bytes(rec.data, "big") << 16
-            expect_next = None
-        elif rec.rectype in (0, 3, 5):
-            pass
-    return bytes(out)
+        elif rec.rectype in (3, 5):
+            if rec.length != 4 or rec.address != 0:
+                raise ValueError(f"malformed start-address record type {rec.rectype:02X}")
+        else:
+            raise ValueError(f"unsupported Intel HEX record type {rec.rectype}")
+
+    if not eof_seen:
+        raise ValueError("Intel HEX EOF record is missing")
+    if not memory:
+        return b""
+    addresses = sorted(memory)
+    expected = list(range(addresses[0], addresses[-1] + 1))
+    if addresses != expected:
+        first_gap = next(
+            address for address in range(addresses[0], addresses[-1] + 1)
+            if address not in memory
+        )
+        raise ValueError(f"gap in Intel HEX data at 0x{first_gap:x}")
+    return bytes(memory[address] for address in addresses)
 
 
 @dataclass
 class Sn8ContainerAnalysis:
-    """Observations about one decoded W60 Max container."""
-
     path: str
     raw_sha256: str
     decoded_sha256: str
     raw_entropy: float
     decoded_entropy: float
     vector: VectorTableARM
-    version_hint: Optional[str]
+    bytes_at_0xEB8C: Optional[str]
+    reset_within_image: bool
     notes: list[str] = field(default_factory=list)
 
 
-def analyze_sn8_container(path: str, data: bytes) -> Sn8ContainerAnalysis:
-    """Decode and summarize one ``.hexEncode`` container."""
-    decoded = sn8_decode(data)
-    vec = VectorTableARM.parse(decoded)
-    # version digits seen near end of decoded W60 Max images (offset 0xEB8C)
-    version_hint = None
+def _image_metadata(
+    decoded: bytes, vector: VectorTableARM
+) -> tuple[Optional[str], bool]:
+    """Return optional marker bytes and reset-range status for an image.
+
+    Incomplete images/vector tables retain explicit unavailable values instead
+    of manufacturing a reset address or marker field.
+    """
+    bytes_at_0xEB8C = None
     if len(decoded) >= 0xEB90:
-        b = decoded[0xEB8C : 0xEB90]
-        if b and all(0x30 <= c <= 0x39 for c in b):
-            version_hint = b.decode()
-    notes = ["decoded with XOR key A8 F3 73 7D (period 4)"]
-    if vec.looks_like_cortex_m():
-        notes.append(
-            f"Cortex-M vector table: SP={vec.sp:#x}, Reset={vec.reset:#x} (Thumb)"
-        )
+        bytes_at_0xEB8C = decoded[0xEB8C:0xEB90].hex(" ").upper()
+    reset_address = None if vector.reset is None else (vector.reset & ~1)
+    reset_within_image = reset_address is not None and reset_address < len(decoded)
+    return bytes_at_0xEB8C, reset_within_image
+
+
+def analyze_sn8_container(path: str, data: bytes) -> Sn8ContainerAnalysis:
+    """Analyze a candidate only after the W60 Max signatures validate."""
+    if not is_w60max_xor_container(data):
+        raise ValueError("input does not match the observed W60 Max XOR-container signatures")
+    decoded = sn8_decode(data)
+    vector = VectorTableARM.parse(decoded)
+    bytes_at_0xEB8C, reset_within_image = _image_metadata(decoded, vector)
     return Sn8ContainerAnalysis(
         path=path,
         raw_sha256=hashlib.sha256(data).hexdigest(),
         decoded_sha256=hashlib.sha256(decoded).hexdigest(),
         raw_entropy=entropy(data),
         decoded_entropy=entropy(decoded),
-        vector=vec,
-        version_hint=version_hint,
-        notes=notes,
+        vector=vector,
+        bytes_at_0xEB8C=bytes_at_0xEB8C,
+        reset_within_image=reset_within_image,
+        notes=[
+            "decoded with repeating XOR key A8 F3 73 7D",
+            "W60 Max header and vector signatures validated before analysis",
+        ],
     )
