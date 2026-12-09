@@ -36,6 +36,9 @@ jobs:
             exit 1
           fi
 
+          python3 -m py_compile src/blmouse/*.py tools/*.py tests/test_firmware.py tests/fixtures/gen_fixtures.py
+          python3 tests/fixtures/gen_fixtures.py
+
           mkdir -p analysis
           {
             echo "Python: $(python3 --version)"
