@@ -1,37 +1,45 @@
-# blmouse — repository inventory (review baseline)
-
-This inventory records the files observed on `main` before the validation-fix branch. Raw vendor firmware hashes below are the pinned values used by the real-file tests. Re-run `python3 tools/firmware_info.py` from a checkout to refresh the full inventory.
+# blmouse — repository inventory
 
 ## Original W60 Max firmware — immutable
 
-| file | size | SHA-256 | classification |
-|---|---:|---|---|
-| `W60Max_P3332A_528_0_33.hexEncode` | 60336 | `3f565e48d542f2f800c39032b3930888889e534351123c0ffd41e7609252461f` | W60 Max XOR-container candidate; decoded header/vector signatures match |
-| `W60Max_P3332A_528_1_33.hexEncode` | 60336 | `e8131b0176b4849d4ac43edb90def1902ee438f85d8bc443d167e1177d7f912e` | same observed signature family |
-| `W60Max_P3332A_528_2_33.hexEncode` | 60336 | `612f91d96d4b0967106a7cb419d23cf561ad4e80ff8b5c414efe23bede9d1e0e` | same observed signature family |
-| `W60Max_P3332A_528_3_33.hexEncode` | 60336 | `688639bfca60ccc9bf0442871584da0855f7a83f6cad6b231aa8026939a3bbe4` | same observed signature family |
+The four original firmware files are under `FW/`. Their pinned raw SHA-256 values are checked by the real-file tests. No task in this branch modifies these files.
 
-The candidate transform is repeating XOR key `A8 F3 73 7D`. The current analyzer recognizes it only when the file length and decoded W60 Max header/vector signatures all match. This does not establish a generic SN8/Sonix format or identify the exact MCU.
+| file | size | SHA-256 |
+|---|---:|---|
+| `W60Max_P3332A_528_0_33.hexEncode` | 60336 | `3f565e48d542f2f800c39032b3930888889e534351123c0ffd41e7609252461f` |
+| `W60Max_P3332A_528_1_33.hexEncode` | 60336 | `e8131b0176b4849d4ac43edb90def1902ee438f85d8bc443d167e1177d7f912e` |
+| `W60Max_P3332A_528_2_33.hexEncode` | 60336 | `612f91d96d4b0967106a7cb419d23cf561ad4e80ff8b5c414efe23bede9d1e0e` |
+| `W60Max_P3332A_528_3_33.hexEncode` | 60336 | `688639bfca60ccc9bf0442871584da0855f7a83f6cad6b231aa8026939a3bbe4` |
 
-## Vendor software/reference files
+The candidate XOR transform is not a generic SN8/Sonix format claim. See [FIRMWARE_FORMAT.md](FIRMWARE_FORMAT.md) for the observed bytes and unresolved anomalies.
 
-The initial repository inventory recorded these items. Their presence does not imply permission to redistribute them; check applicable vendor terms before publishing or packaging:
-- `BloodyWorkShop8.exe` — 23,218,712 bytes
-- `BridgeToUser.exe` — 59,544 bytes
-- `Dll/DLL_ZoomControl.dll` — 101,944 bytes
-- `Dll/DLL_PenSuit.dll` — 83,520 bytes
-- `Execute.ini`, `ini/AppConfig.ini`, `ini/UsbID.txt`, `ini/FeaturesStatistics.ini`, `ini/Internet_AdvertisementQueue.ini`, `Tools/Remove.ico`, `Installed.log`
+## Derived decoded firmware
 
-The prior inventory recorded hashes for these items. Refresh those hashes from the repository before using this file as a complete integrity manifest.
+Four files in `analysis/decoded/` are derived outputs, not originals. Their exact paths, sizes, and SHA-256 values are listed in [DERIVED_ARTIFACTS.md](DERIVED_ARTIFACTS.md).
+
+## Vendor executables and DLLs — redistribution warning
+
+**Warning:** these vendor-supplied executables and DLLs may be copyrighted or subject to vendor redistribution terms. Their presence in this repository does not establish permission to redistribute them. Do not package, mirror, or redistribute them until the repository owner has confirmed the applicable rights.
+
+| file | size (bytes) | SHA-256 |
+|---|---:|---|
+| `BloodyWorkShop8.exe` | 23218712 | `ecc019f4470977ae47e7145ef4a1296f1a0435ed1d310a0c4f763a1441ab9ae1` |
+| `BridgeToUser.exe` | 59544 | `c952594ee60aa179aeb23dce6a0e35a12194918b8f0a6c8059a534ece22b6728` |
+| `Dll/DLL_PenSuit.dll` | 83520 | `8628cdf0372af7f9478d2b7b86bdf9c1f94f7de65966160bc2e1b6d94fc14149` |
+| `Dll/DLL_ZoomControl.dll` | 101944 | `0d094f59da17e3c66c4d31d536b58c01548b2edb3105eda75290580ab87a1e8f` |
+
+The binaries are intentionally retained by this change. The decision to keep or remove them belongs to the repository owner.
 
 ## Project implementation
 
-- `src/blmouse/firmware.py` — format detection, observed W60 Max XOR transform, vector parser, strict Intel HEX parser.
+- `src/blmouse/firmware.py` — read-only format detection, W60 Max candidate validation, XOR transform, vector heuristic, Intel HEX parser.
 - `src/blmouse/integrity.py` — hash/checksum helpers.
-- `src/blmouse/analyze.py` — read-only inventory and analysis entry points.
+- `src/blmouse/analyze.py` — read-only inventory and analysis.
 - `src/blmouse/usb.py` — sibling-model evidence registry; W60 Max PID/protocol remain unknown.
-- `tools/firmware_info.py`, `tools/firmware_analyzer.py` — read-only CLI tools.
-- `tests/test_firmware.py`, `tests/fixtures/` — synthetic fixtures plus conditional tests against the original W60 Max files.
-- `docs/` — device identification, firmware format, USB/HID protocol, research sources, test plan.
+- `tools/` — read-only firmware inventory and analyzer CLI.
+- `tests/fixtures/` — synthetic test fixtures and generator.
+- `analysis/test_log.txt` — fresh strict-warning test output when generated by the validation workflow.
 
-Derived decoded firmware hashes are not yet recorded in a checked-in manifest. Generate them with the analyzer and preserve decoded files outside `FW/`.
+## Scope restrictions
+
+No files under `FW/` are modified. No USB command transmission, device configuration, flashing, unlock, SPI passthrough, or bootloader operation is implemented.
