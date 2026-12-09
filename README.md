@@ -6,7 +6,7 @@ Read-only research and analysis of Bloody W60 Max firmware files.
 
 The repository contains a candidate XOR decoder, an Intel HEX parser, synthetic tests, and observations from four supplied firmware images. The exact MCU, firmware load/base address, USB PID, and W60 Max HID protocol are not established. The Cortex-M interpretation is heuristic only. No device-command transmission, configuration write, unlock, flash, SPI, or bootloader code is included.
 
-Original firmware files in `FW/` are immutable. Derived decoded outputs and their hashes are listed in [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md). Vendor executable/DLL redistribution rights are unresolved; see [docs/INVENTORY.md](docs/INVENTORY.md).
+Original firmware files in `FW/` are immutable. Derived decoded outputs and their hashes are listed in [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md). Vendor executable/DLL redistribution rights are unresolved; see [docs/INVENTORY.md](docs/INVENTORY.md). Their recorded hashes are checked by the branch validation workflow.
 
 ## Validation
 
