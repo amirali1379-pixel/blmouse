@@ -3,7 +3,7 @@
 **Repository:** https://github.com/amirali1379-pixel/blmouse  
 **Target:** Bloody W60 Max  
 **Working branch:** `fix/handoff-and-firmware-validation`  
-**Current documentation-only research head before this update:** `e030d7b91b0dc0750293d07686caffcb64f2f66c`  
+**Prior documented branch head before the expanded Bloody prior-art catalog:** `9710f0e63c2804d2f24c1b6a420bd7c3a9d2671a`  
 **Last independently verified baseline implementation:** `33463f63876554a8b1f85060fc81e6067ebe5b8c`  
 **Baseline validation:** Run 8, GitHub Actions run ID `48206535744`, conclusion `success`.  
 **Current change validation:** not run by this documentation update; do not claim a new result unless Actions completes.
