@@ -220,3 +220,46 @@ Until those questions are answered from W60 Max-specific evidence, implementatio
 software's XML import/conversion path and the already available W60 Max artifacts. Do not run
 the vendor updater, send feature reports, unlock memory, write configuration, or flash the
 device as part of this read-only phase.
+
+### 5.5 Distinguish Bloody7, WorkShop8, and the supplied XML
+
+The official W60 Max product page identifies its sensor as **MAX BC3332-A 10K** and links the model to Bloody WorkShop8:
+https://www.bloody.com/en/product.php/product.php?id=233&pid=10
+
+The official W60 Max software page offers both Bloody WorkShop8 and a Bloody7 upgraded-version download:
+https://www.bloody.com/en/Detailed.php?cid=233&rid=1
+
+The official Bloody download page describes WorkShop8 support for wired W60/W70/W72/W90/W95 mice (with listed exclusions):
+https://bloody.com/tr/download.php?id=6
+
+Third-party macro documentation distinguishes the older Bloody7 formats:
+- `.amc` is described as the main Bloody7 / Oscar Editor macro format.
+- `.mgn` is described as a format used by Bloody7 Ultra Core 3.
+Source: https://promacro.ru/en/knowledge-base/macro-formats/
+
+A separate WorkShop8 installation guide describes importing macros into WorkShop8 and then loading the selected macro onto a mouse button:
+https://promacro.ru/en/instructions/how-to-install-macros-via-bloody-workshop8/
+
+A WorkShop8 macro publisher explicitly describes its `.xml` macro files as being for Bloody WorkShop8, not Bloody7:
+https://www.youtube.com/watch?v=-wkdWk6LYxo
+
+**Careful interpretation:** the supplied XML sample should be investigated as a WorkShop8-style macro artifact, rather than assumed to be a Bloody7 `.amc`/`.mgn` file. These sources are third-party descriptions, not a vendor-published formal grammar for the exact XML schema. The XML itself still does not prove whether the application interprets commands on the PC, converts them to device bytecode, or mixes both stages.
+
+### 5.6 New target-specific sensor evidence
+
+The official W60 Max product page specifies the sensor as MAX BC3332-A 10K, CPI range 100–12,000, frame speed 8,000 fps, and tracking speed 250 ips:
+https://www.bloody.com/en/product.php/product.php?id=233&pid=10
+
+This narrows the target sensor identity compared with the earlier unknown-sensor status. It does **not** expose the sensor's register interface, firmware driver, motion-delta buffer, or the point at which X/Y deltas become available to button handling. The sensor-to-firmware path remains unmapped.
+
+### 5.7 Updated research conclusion
+
+The best-supported working model is now:
+- W60 Max is officially supported by both Bloody7 (upgraded version) and WorkShop8.
+- The supplied XML resembles the WorkShop8 macro artifact class described by third-party sources; Bloody7's documented macro formats are different.
+- The V7/V7M reverse-engineering results establish on-device macro sequences for that specific family only.
+- W60 Max's official sensor is MAX BC3332-A 10K, but its firmware motion-data path is still unknown.
+
+Therefore, the next static-analysis target should be the **WorkShop8 XML import/parser and the W60 Max-specific macro upload/conversion path**, not an assumption that Bloody7 directly parses this XML. If only Bloody7 binaries are available, inspect their AMC/MGN path separately as a compatibility comparison, not as proof of the WorkShop8 XML execution path.
+
+No vendor application was executed, no USB traffic was sent or captured, and no device memory/configuration was read or written during this research. No firmware files or `FW/` paths were modified.
