@@ -12,12 +12,12 @@ This register separates source observations, license status, and any use of sour
 - Extracted concepts: opcode `1f` device-info read; backup-before-change pattern; capture/decode tooling shape (`tools/decode_usbmon.py`). No source code copied into this project.
 - W60 Max compatibility: not established; reference only.
 
-## 2. Vakarux12/bloody-sn8encode-re — DOES NOT EXIST (404)
+## 2. Vakarux12/bloody-sn8encode-re — SOURCE UNAVAILABLE FOR VERIFICATION
 
 - URL in handoff: https://github.com/Vakarux12/bloody-sn8encode-re
-- Verified in the earlier repository review: GitHub page and raw branches returned 404; no fork or mirror was located in that review.
-- Impact: the documented `.sn8encode5` cipher could not be sourced from this repository.
-- A candidate repeating-XOR transform was derived from the four supplied containers themselves (key `A8 F3 73 7D`); this does not establish the complete container format or upstream specification. Cipher keys for other models remain unknown.
+- Current direct GitHub repository/API access returned 404. Public search indexes still describe a project for Bloody7 HID configuration and `.sn8encode5` Sonix firmware-cipher analysis, but the source, README, license, branches, and findings could not be independently inspected in this review.
+- Treat it as an unverified lead, not a usable technical or licensing source. The documented `.sn8encode5` cipher therefore remains unsourced from this project.
+- A candidate repeating-XOR transform was derived independently from the four supplied W60 Max containers (key `A8 F3 73 7D`); this does not establish the complete container format or upstream specification. Cipher keys for other models remain unknown.
 
 ## 3. sprinterz5/bloody-w95-linux — EXISTS, MIT
 
@@ -78,6 +78,19 @@ This register separates source observations, license status, and any use of sour
 - Scope: reverse-engineered Glorious mouse HID protocol.
 - Relevance: macro sequences model ordered Up/Down events with per-event millisecond delays; useful for reasoning about event order and delay preservation.
 - Limits: no sensor-motion gate; protocol and event encoding are Glorious-specific. No code copied.
+
+## 10. Bloody-specific prior-art catalog — expanded 2026-12-09
+
+The detailed project-by-project review is maintained in [BLOODY_REVERSE_ENGINEERING_CATALOG.md](BLOODY_REVERSE_ENGINEERING_CATALOG.md). Newly inspected sources include:
+
+- `tirlarim/open-blood` — A70 firmware/HID, on-device button sequences, host-side WorkShop actions and Linux relative-X/Y gesture handling; PolyForm Noncommercial 1.0.0.
+- `asukaminato0721/bloody_a90` — A90 firmware/WorkShop analysis, macro instruction notes, host macro VM and raw evdev X/Y gesture path; no explicit license found.
+- `C0rn3j/a4tech_bloody_p85_driver` — P85 protocol/configuration source, reviewed indirectly through the A90 comparison at commit `912a769664801aff1c4f26f4c815b35fac4ee9ad`; upstream license not independently verified.
+- `CalcProgrammer1/OpenRGB` — W60 Pro/W70 Max/W90 Max/W90 Pro/MP 50RS RGB feature-report implementation; GPL-2.0-or-later.
+- `OpenMouse-Project/mouse-protocol` — R36 Ultra verified configuration protocol; AGPL-3.0-or-later.
+- `Fan4Metal/mouse_tray` — SG5 Pro 8K receiver battery protocol derived from a contributed USB capture.
+
+These are model-specific references only. None identifies the W60 Max PID, HID descriptor, firmware architecture, macro interpreter, or sensor-motion path.
 
 ## Cross-source sibling-model observations — not W60 Max
 
