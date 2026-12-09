@@ -47,3 +47,33 @@ The expected hashes are stored in those manifest files, not duplicated in workfl
 2. Capture a passive vendor identification exchange from the official software.
 3. Hash and preserve capture files and experiment notes.
 4. Do not test write, unlock, flash, SPI, or bootloader commands.
+
+## Motion-gate executable specification
+
+`tests/test_motion_gate.py` tests the isolated policy model in
+`src/blmouse/motion_gate.py`. It uses injected integer monotonic timestamps
+(nanoseconds), so the tests do not sleep and do not depend on a mouse, Windows
+input APIs, USB, or firmware execution.
+
+Current policy coverage:
+- no motion routes a hypothetical trigger to the normal-click path;
+- any non-zero relative X or Y sample routes to the existing-macro path while
+  the sample is within the configured window;
+- positive and negative deltas are treated as motion;
+- a zero/zero sample does not start or extend the motion window;
+- the window boundary is inclusive and expires immediately after it;
+- later movement refreshes the timestamp, including movement after expiry;
+- repeated decision queries do not consume the recent-motion state;
+- invalid windows, deltas, timestamps, and timestamp regressions are rejected.
+
+**Important limit:** this is a pure decision-policy model, not an integration test
+of WorkShop, Windows Raw Input, the W60 Max sensor, the macro interpreter, or
+the HID report path. It does not emit clicks or execute macros. Button Down/Up
+ordering, short-click preservation, duplicate suppression, multiple-button
+interleaving, and preservation of actual macro Delay events remain integration
+requirements. They must be tested against the real event/macro path once that
+path is identified; the current repository does not contain that runtime.
+
+No numeric motion window is prescribed by this model. Tests use a synthetic
+window only to verify boundary semantics. The production value must be based
+on measured sensor sampling and button-dispatch timing.
