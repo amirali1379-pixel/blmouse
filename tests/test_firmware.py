@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from blmouse import firmware, integrity  # noqa: E402
 
-FIXTURES = HERE
+FIXTURES = HERE / "fixtures"
 FW = ROOT / "FW"
 
 
