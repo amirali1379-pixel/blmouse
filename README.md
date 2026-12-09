@@ -28,6 +28,16 @@ The current design and evidence assessment for running the existing macro only w
 
 The ordered investigation plan, evidence gates, safety constraints, and current comparative findings for Macro execution, physical sensor X/Y, firmware architecture, WorkShop8, and firmware formats are recorded in [docs/REVERSE_ENGINEERING_ROADMAP.md](docs/REVERSE_ENGINEERING_ROADMAP.md). The active first pass is to identify the W60 Max Macro execution/trigger path, then establish the physical sensor-motion path. No real-device testing is authorized in this phase.
 
+## Static vendor-binary inventory
+
+A read-only PE inventory tool for the bundled WorkShop8 executable is available at `tools/pe_static_inventory.py`. It reports PE headers, sections, imports and selected strings without executing the vendor binary:
+
+```bash
+python3 tools/pe_static_inventory.py BloodyWorkShop8.exe
+```
+
+The static observations and their limits are recorded in [docs/REVERSE_ENGINEERING_ROADMAP.md](docs/REVERSE_ENGINEERING_ROADMAP.md).
+
 ## Validation
 
 From the repository root:
