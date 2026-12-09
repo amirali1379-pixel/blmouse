@@ -139,3 +139,15 @@ The projects above are architecture/protocol references only. No third-party sou
 - OpenBlood microcontroller notes: https://github.com/tirlarim/open-blood/blob/master/docs/protocol/microcontroller.md — WorkShop family table names SN8F2253B, SN8F2288, SN8F22E88B; only A70's SN8F22E88B physically identified in that project.
 - Lineage assessment: the user's supplied W60 Max filenames include P3332A, aligning with the A60cir project's sensor designation and Bloody's official BC3332-A W60 Max sensor naming. This is a credible lineage clue, not proof that the MCU, firmware container, HID protocol, or macro interpreter is the same.
 - Reuse decision: WorkShop8 static analysis and the A60cir project's Bloody7/SN8 methodology are high-priority references. Do not reuse its .sn8encode5 AES transform, report opcodes, firmware addresses, or macro bytecode against W60 Max without direct format/identity matches.
+
+
+## 2026-12-09 — A70/A90 comparative macro and input-path trace
+- OpenBlood A70 Left Click Programming: https://github.com/tirlarim/open-blood/blob/master/docs/protocol/left-click-programming.md — reports physical A70 tests of stored sequences with WorkShop closed; A70-specific only.
+- OpenBlood A70 Full Key Programming: https://github.com/tirlarim/open-blood/blob/master/docs/protocol/full-key-programming.md — documents stored button tables and separate host-handled profile/application actions.
+- bloody_a90 macro analysis: https://github.com/asukaminato0721/bloody_a90/blob/master/docs/research/MACROS.md — documents source macro to compiled words and firmware dispatch; explicitly states actual mouse macro execution remains untested.
+- bloody_a90 gesture runtime: https://github.com/asukaminato0721/bloody_a90/blob/master/docs/research/GESTURE-RUNTIME.md — host gesture path reads physical relative X/Y from evdev.
+- bloody_a90 vendor status parser: https://github.com/asukaminato0721/bloody_a90/blob/master/src/vendor_input.rs — vendor report 07 01 carries button, wheel, profile and sensitivity state, not physical X/Y.
+- bloody_a90 input reader: https://github.com/asukaminato0721/bloody_a90/blob/master/src/linux_input.rs — reads physical relative X/Y from a separate input-event interface.
+- W60 Max official product specification: https://www.bloody.com/en/product.php?id=233&pid=10 — MAX BC3332-A sensor, 512 KB onboard memory and WorkShop8 listing.
+- W60 Max official WorkShop8 page: https://www.bloody.com/en/Detailed.php?cid=233&rid=1 — current page lists Bloody WorkShop8 V2026.1202_MUI, posted 2026-12-02.
+- Architecture caution: W60 Max's current vector-like reset value 0x000780F5 points outside the 0xEBB0-byte payload under a zero-based interpretation. Cortex-M remains a heuristic; load/base mapping and MCU are unknown. A60cir SN8 evidence is not W60 Max MCU proof.
