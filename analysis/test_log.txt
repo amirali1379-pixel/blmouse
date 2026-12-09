@@ -1,5 +1,5 @@
 Python: Python 3.15.2
-UTC date: 2026-12-09T01:38:21Z
+UTC date: 2026-12-09T01:38:35Z
 Working directory: repository root
 Command: python3 -W error::ResourceWarning -m unittest discover -s tests -v
 test_empty_file (test_firmware.TestDetectFormat.test_empty_file) ... ok
@@ -38,7 +38,7 @@ test_partial_vector_word_ignored (test_firmware.TestSn8Container.test_partial_ve
 test_roundtrip (test_firmware.TestSn8Container.test_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 34 tests in 0.096s
+Ran 34 tests in 0.152s
 
 OK
 
