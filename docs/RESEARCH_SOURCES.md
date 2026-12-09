@@ -125,3 +125,17 @@ The projects above are architecture/protocol references only. No third-party sou
 - R36 Ultra research documents separate keyboard, mouse, and configuration HID interfaces on that receiver; this is a useful example of transport separation, not a universal wired-Bloody interface map.
 - WorkShop 8 XML versus Bloody7 AMC/MGN and Oscar X7 AMC remain separate artifact classes pending primary format/compiler evidence.
 - No source code copied; no device contacted; no USB traffic or writes; no changes under FW/.
+
+
+## 12. W60 Max lineage bridge — official specifications + Bloody7/Sonix reverse-engineering lead
+
+- Official W60 Max product page: https://www.bloody.com/en/product.php?id=233&pid=10 — identifies MAX BC3332-A 10K sensor, up to 12,000 CPI, 8,000 FPS, 250 IPS, 35G, 125–2000 Hz and 512 KB onboard memory. This confirms the sensor family and model specifications, not the MCU.
+- Official W60 Max software page: https://www.bloody.com/en/Detailed.php?cid=233&rid=1 — lists Bloody WorkShop8 for W60 Max.
+- Official general WorkShop8 support: https://bloody.com/update/ — says Bloody 8 software supports all Bloody mice except Q series.
+- Official regional model-family listing: https://www.bloody.com/tr/download.php?id=6 — lists WorkShop8 as applying to wired W60/W70/W72/W90/W95 families except Q and ES series.
+- Vakarux12/bloody-sn8encode-re (cached public README only): https://githubhelp.com/Vakarux12/bloody-sn8encode-re — describes a Bloody A60cir/Acir2 target with Sonix SN8 MCU and P3332A sensor; claims Bloody7 HID protocol findings generalize across the Bloody7 lineup and reports decoding 287 .sn8encode5 firmware images. Direct GitHub API and raw README returned 404 in this review; no source, license, commit, or full protocol could be independently checked. Treat as an unverified but high-value lead.
+- OpenBlood README: https://github.com/tirlarim/open-blood — only A70 physically tested; other WorkShop8 wired models recognized and handled through shared settings records, not physically tested by OpenBlood.
+- OpenBlood FEATURES: https://github.com/tirlarim/open-blood/blob/master/FEATURES.md — reports 62 WorkShop family identifiers, 252 modeled firmware images and 248 accepted virtual images; these are software/virtual-model results, not 248 physical mice.
+- OpenBlood microcontroller notes: https://github.com/tirlarim/open-blood/blob/master/docs/protocol/microcontroller.md — WorkShop family table names SN8F2253B, SN8F2288, SN8F22E88B; only A70's SN8F22E88B physically identified in that project.
+- Lineage assessment: the user's supplied W60 Max filenames include P3332A, aligning with the A60cir project's sensor designation and Bloody's official BC3332-A W60 Max sensor naming. This is a credible lineage clue, not proof that the MCU, firmware container, HID protocol, or macro interpreter is the same.
+- Reuse decision: WorkShop8 static analysis and the A60cir project's Bloody7/SN8 methodology are high-priority references. Do not reuse its .sn8encode5 AES transform, report opcodes, firmware addresses, or macro bytecode against W60 Max without direct format/identity matches.
