@@ -2,105 +2,102 @@
 
 **Repository:** https://github.com/amirali1379-pixel/blmouse  
 **Target:** Bloody W60 Max  
-**Default branch at review start:** `main`  
-**Review/fix branch:** `fix/handoff-and-firmware-validation`
+**Working branch:** `fix/handoff-and-firmware-validation`  
+**Validated implementation revision:** `33463f63876554a8b1f85060fc81e6067ebe5b8c`  
+**Validation-log commit:** `9a49292b708bd9d1271f5da9cc873cea610f2838`  
+**Validation workflow:** run 8, GitHub Actions run ID `48206535744`, conclusion `success`.
 
 ## Current verified status
 
-This document replaces the stale status note that claimed the repository could not be read. The repository was successfully inspected through GitHub on 2026-12-09. The review was read-only until this fix branch was created.
+The branch contains a read-only firmware analysis implementation, a stricter Intel HEX parser, synthetic fixtures, 34 unit tests, documentation corrections, and a branch-scoped validation workflow.
 
-Implemented:
-- Four original W60 Max firmware containers are present under `FW/`; each is 60,336 bytes and has a pinned raw SHA-256 in `docs/INVENTORY.md` and tests.
-- `src/blmouse/firmware.py` contains a repeating XOR transform using key `A8 F3 73 7D`. The W60 Max interpretation is based on the observed decoded header and vector words; this does **not** prove the exact MCU or full upstream format specification.
-- A read-only analyzer and inventory tooling exist.
-- Synthetic unit fixtures and tests exist. The previous saved test log reported 17 passing tests, but also emitted unclosed-file ResourceWarnings. That historical log is not a fresh validation of the current branch.
-- Research notes exist for Bloodless, bloody-w95-linux, maxmati/a4tech-bloody-linux-driver, Linux kernel hid-a4tech, and Hidder. License and model compatibility differ by source; see `docs/RESEARCH_SOURCES.md`.
+The exact W60 Max MCU, flash/load base address, USB PID, HID descriptors, and device protocol are **not established**. The ARM/Cortex-M interpretation remains a heuristic candidate only. No code that sends USB commands or writes/configures the physical device was added.
 
-Not yet established:
-- W60 Max physical USB VID/PID, interface descriptors, HID report descriptor, model ID, or live protocol exchange.
-- Exact MCU/SoC identity, memory map, bootloader behavior, or safe firmware-write/recovery procedure.
-- A proven W60 Max configuration command set.
-- Reusable upstream code integrated from the research projects. The current repository primarily records findings and implements local read-only analysis; do not describe sibling-model protocol code as W60 Max support.
-- A reproducible clean test run on this branch until the tests are executed in a real checkout.
+## Latest validation result
 
-## Non-negotiable safety rules
+Executed on the GitHub Actions runner from the repository root against implementation revision `33463f63876554a8b1f85060fc81e6067ebe5b8c`.
 
-1. Preserve every file under `FW/` byte-for-byte. Never write decoded data into `FW/`.
-2. Never infer W60 Max protocol, PID, MCU, memory map, command IDs, or bootloader behavior from V7/V7M/W95 devices.
-3. Do not send write, unlock, flash, SPI passthrough, or bootloader-jump commands.
-4. Unknown binary files must remain unknown. Do not apply a candidate decoder merely because a file is binary.
-5. Every derived artifact must have a path and SHA-256 recorded.
-6. Reuse code only after checking the exact upstream file, license, provenance, and compatibility.
-7. Mark a test as passed only when it was actually run; distinguish synthetic fixture coverage from real-device evidence.
+- Python: **3.15.2**
+- UTC time: **2026-12-09T01:38:35Z**
+- Python syntax compilation: passed for `src/blmouse/*.py`, `tools/*.py`, `tests/test_firmware.py`, and `tests/fixtures/gen_fixtures.py`.
+- Fixture regeneration: `python3 tests/fixtures/gen_fixtures.py` completed successfully.
+- Exact test command: `python3 -W error::ResourceWarning -m unittest discover -s tests -v`
+- Result: **Ran 34 tests in 0.152s — OK**. No ResourceWarning was emitted.
+- `sha256sum analysis/decoded/*.bin`: all four hashes matched [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md).
+- `sha256sum BloodyWorkShop8.exe BridgeToUser.exe Dll/*.dll`: all four vendor-reference hashes matched [docs/INVENTORY.md](docs/INVENTORY.md).
+- Branch-scope check: no changed path under `FW/`.
+- Full output: `analysis/test_log.txt`; it was committed in `9a49292b708bd9d1271f5da9cc873cea610f2838`.
 
-## Repository map (actual project layout)
+The workflow also checks the branch diff against `main`, compiles Python files, regenerates the synthetic fixtures, runs the strict-warning test command, verifies both hash groups, and commits the fresh test log. Documentation-only changes to this handoff do not trigger another test run.
 
-- `FW/`: original vendor firmware and vendor application reference files. Treat as immutable.
-- `src/blmouse/firmware.py`: read-only format detection, W60 Max candidate validation, XOR transform, vector parsing, Intel HEX parser.
-- `src/blmouse/integrity.py`: hash/checksum helpers.
-- `src/blmouse/analyze.py`: inventory and high-level analysis.
-- `src/blmouse/usb.py`: evidence registry; W60 Max PID/protocol fields remain unknown.
-- `tools/firmware_info.py`, `tools/firmware_analyzer.py`: command-line tools.
-- `tests/test_firmware.py`, `tests/fixtures/`: synthetic fixtures and tests; real-file tests are conditional on `FW/`.
-- `docs/`: inventory, firmware-format notes, device identification, protocol plan, research notes, test plan.
-- `analysis/`: historical analysis output/logs; old logs are not proof of current test status.
+## Firmware observations — do not over-interpret
 
-## Firmware analysis facts and limits
+The four original files under `FW/` are each 60,336 bytes. Applying the observed repeating XOR key `A8 F3 73 7D` yields the same four-byte header `5A B6 6B 7F` and the vector-like words recorded in [docs/FIRMWARE_FORMAT.md](docs/FIRMWARE_FORMAT.md).
 
-The four files named `W60Max_P3332A_528_<core>_33.hexEncode` have equal length (60,336 bytes). Applying the repeating XOR key `A8 F3 73 7D` yields:
-- header bytes `5A B6 6B 7F`;
-- vector SP `0x200003E0`;
-- reset vector `0x000780F5` (Thumb bit set);
-- version-related ASCII digit observations near offset `0xEB8C`.
+The decoded image length is `0xEBB0`, with valid byte offsets `0x0000..0xEBAF`.
 
-These observations are repeatable across the four supplied files. They support a W60 Max-specific candidate transform, not a generic assertion that every SN8/Sonix image uses this key. The source repository previously cited for the SN8 cipher is unavailable (404); the key was derived from the supplied images, not copied from that source. The exact chip and container specification remain unknown.
+Raw bytes at `0xEB8C..0xEB8F`:
+- file 0: `32 5E B2 56`
+- file 1: `33 5E B2 56`
+- file 2: `30 5E B2 56`
+- file 3: `31 5E B2 56`
 
-## Intel HEX parser contract
+These are observed bytes; their meaning is unknown. Do not label them a version field.
 
-The parser must validate:
-- hexadecimal syntax, byte count, and checksum;
-- supported record types 00 through 05;
-- type-specific data lengths and zero address fields for metadata records;
-- data records not crossing a 64-KiB record boundary;
-- exactly one terminal EOF record, with no records after it.
+## Known anomalies
 
-The linearizer must honor extended segment (02) and extended linear (04) bases, ignore start-address metadata (03/05), and reject overlaps or gaps rather than silently concatenate ambiguous data.
+1. **Reset vector outside the supplied image.** The observed Reset word is `0x780F5` (Thumb bit set). Clearing the Thumb bit gives `0x780F4`, still greater than the image length `0xEBB0`. The analyzer reports `reset_within_image: false`. This is an address-range observation, not proof of corruption.
+2. **HardFault vector word.** The word at offset `0x000C` is `0x000000ED`; its interpretation is unverified.
+3. **Base/load address unknown.** There is no confirmed base address, so the absolute Reset value cannot be mapped to this image from current evidence.
+4. **Cortex-M is a candidate, not a fact.** The vector-like words are suggestive, but the vendor executable also contains `SN8F` family strings associated with 8-bit devices. Neither those strings nor the vector heuristic alone identifies the W60 Max MCU. The CLI field is deliberately named `cortex_m_vector_heuristic`.
 
-## Validation commands
+## Derived artifacts and vendor reference files
 
-From repository root:
+- Decoded files and complete SHA-256 values: [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md).
+- Vendor executable/DLL sizes and SHA-256 values plus redistribution warning: [docs/INVENTORY.md](docs/INVENTORY.md).
+- The vendor executables and DLLs were **not removed**. The decision to keep or remove them belongs to the repository owner; redistribution rights must be confirmed before repackaging or redistribution.
 
-```bash
-python3 -m unittest discover -s tests -v
-python3 tools/firmware_info.py
-python3 tools/firmware_analyzer.py --json
-```
+## Repository map
 
-The previous `analysis/test_log.txt` is historical and includes ResourceWarnings. Replace it only after running the commands above in a real checkout. No test result is asserted by this handoff.
+- `FW/`: original firmware inputs; immutable for this task.
+- `analysis/decoded/`: decoded derivatives; hashes in `docs/DERIVED_ARTIFACTS.md`.
+- `analysis/test_log.txt`: fresh strict-warning test output and SHA-256 command output.
+- `src/blmouse/firmware.py`: read-only candidate validation, XOR transform, vector heuristic, Intel HEX parser.
+- `src/blmouse/analyze.py`: read-only inventory and analysis.
+- `src/blmouse/integrity.py`: SHA-256/checksum helpers.
+- `src/blmouse/usb.py`: evidence registry; W60 Max PID/protocol remain unknown.
+- `tools/firmware_info.py`, `tools/firmware_analyzer.py`: read-only CLI tools.
+- `tests/fixtures/`: synthetic fixtures and `gen_fixtures.py`.
+- `tests/test_firmware.py`: 34 test methods.
+- `.github/workflows/validate.yml`: branch-scoped validation workflow.
 
-## Remaining work — ordered
+## Safety constraints
 
-1. Run the full test suite on the fix branch; save fresh output and fix all failures/warnings.
-2. Add/verify a minimal project setup and CI workflow if the supported Python versions and platform are settled. Do not claim CI until an Actions run is green.
-3. Recompute and record SHA-256 for each decoded output in a derived-artifact manifest; keep decoded images outside `FW/`.
-4. Capture physical W60 Max USB descriptors (VID/PID, interfaces, endpoints, HID report descriptor) using a passive/read-only method.
-5. Capture one vendor identification exchange while the official software identifies the device; preserve PCAP and notes with hashes. Do not transmit speculative requests.
-6. Identify MCU only from corroborating firmware/PCB/descriptor evidence.
-7. Audit every research-source statement and record exact upstream paths, commit hashes, license, and whether any code was actually reused.
-8. Add README and dependency/build metadata only after selecting the supported runtime and packaging expectations.
-9. Consider any device-writing feature only after a separate safety review and verified recovery path; it is currently out of scope.
+1. Do not modify anything under `FW/`.
+2. Do not add code that sends USB commands, feature reports, configuration writes, unlocks, SPI requests, flash operations, or bootloader jumps.
+3. Keep analysis and hardware identification passive/read-only.
+4. Do not infer W60 Max PID, HID descriptors, model ID, MCU, base address, or command semantics from sibling models.
+5. Do not treat a heuristic vector-table pattern as architecture identification.
+6. Do not infer meaning from the raw bytes at `0xEB8C`.
+7. Preserve originals and record hashes for derived artifacts.
+8. The vendor executable/DLL keep-or-remove decision belongs to the repository owner.
 
-## First milestone acceptance criteria
+## Milestone checklist
 
-- [x] Actual repository tree and current source/docs inspected.
-- [x] Four original firmware hashes are recorded and pinned in tests.
-- [x] Candidate W60 Max transform has repeatable local evidence.
-- [x] Read-only analyzer exists.
-- [ ] Intel HEX parser strictness and tests pass on a clean run.
-- [ ] Test log regenerated without warnings.
-- [ ] Decoded artifact hashes recorded.
-- [ ] Physical W60 Max USB descriptors captured.
-- [ ] Research licenses/provenance independently audited.
-- [ ] Next handoff updated with actual fix commit and test evidence.
+- [x] Inspect actual repository files and current implementation.
+- [x] Keep the branch diff free of changes under `FW/`.
+- [x] Replace version-field interpretation with raw byte reporting and tests across all four files.
+- [x] Correct image size/range and document the address/architecture anomalies.
+- [x] Rename the CLI vector result to `cortex_m_vector_heuristic` and report `reset_within_image`.
+- [x] Record decoded-artifact paths and SHA-256 values; verify with `sha256sum`.
+- [x] Record vendor executable/DLL SHA-256 values and redistribution warning without removing the files.
+- [x] Relocate synthetic fixtures to `tests/fixtures/` and correct the generator path.
+- [x] Add `.gitignore` and `README.md`.
+- [x] Run 34 tests with ResourceWarnings treated as errors; save fresh output.
+- [x] Update this handoff with the actual validation revision and results.
+- [ ] Capture physical W60 Max USB descriptors passively.
+- [ ] Identify the actual MCU and corroborate the flash/load base address.
+- [ ] Establish the meaning of the vector-like words and bytes at `0xEB8C` from independent evidence.
+- [ ] Complete the vendor redistribution-rights review.
 
-**Do not call the first milestone complete while any unchecked hardware or validation item remains.**
+**Do not mark hardware identification or the full firmware format as complete until the unchecked evidence items are independently established.**
