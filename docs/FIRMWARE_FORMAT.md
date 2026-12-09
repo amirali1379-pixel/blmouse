@@ -1,80 +1,60 @@
 # Firmware container format — Bloody W60 Max `.hexEncode`
 
-**Status:** decode verified; interpretation documented with confidence levels.
-All findings below come from the four files in `FW/` themselves plus
-cross-checking against sibling-model research (see `RESEARCH_SOURCES.md`).
+**Status:** the repeating XOR transform and the byte patterns below are reproducible observations from the four supplied files. Their interpretation remains limited; see **Anomalies**.
 
 ## 1. File naming scheme
 
 ```
 W60Max_P3332A_528_<core>_<ver>.hexEncode
-^^^^^^^ ^^^^^^^ ^^^
-model   sensor  model-id   core = 0..3, ver = version digits
 ```
 
-Evidence: the vendor software `BloodyWorkShop8.exe` contains the
-format template `V_P3332A_%.3X_%d` and the string `SeriesW60Max`
-(at file offset `0x100a2be`, UTF-16LE string table), plus `kernel1`…`kernel4`
-strings — matching the four files with core = 0..3. The sibling project
-bloody-w95-linux documents the same scheme for W95 Max
-(`W95Max_P3332A_578_<core>_<ver>`), where `578` is that model's numeric ID.
+The four filenames use core indices 0–3. The vendor executable contains the strings `V_P3332A_%.3X_%d`, `SeriesW60Max`, and `kernel1`…`kernel4`. These strings are observations in the executable; they do not independently establish the meaning of every filename field.
 
-## 2. Container encoding — VERIFIED
+## 2. Observed container transform
 
-The whole file is XOR-encoded with a repeating 4-byte key:
+Applying a repeating 4-byte XOR key to the supplied files:
 
 ```
-key = A8 F3 73 7D        (period 4, starts at file offset 0)
+key = A8 F3 73 7D
 decoded[i] = raw[i] XOR key[i mod 4]
 ```
 
-How the key was derived (no guessing — derived from the file's own filler):
-wherever the plaintext has long 0x00 runs, the container shows the repeating
-pattern `A8 F3 73 7D`. Decoding with this key:
+produces the same four-byte decoded header `5A B6 6B 7F` and the same initial vector-like words in all four images. The key is reproducible from the supplied bytes; this section does not claim that every SN8/Sonix firmware file uses it.
 
-- entropy drops from 6.90 to 6.33 bits/byte;
-- 0x00 becomes the dominant byte (≈26% of the decoded image);
-- version digits appear as ASCII ('2'/'3', '0'/'1') at offset `0xEB8C`;
-- decoded offset 4 onward is a consistent Cortex-M vector table.
+## 3. Decoded image layout — byte observations
 
-The same encoding family is referenced by the vendor software strings
-`.sn8`, `.sn8encode`, `.sn8encode5` (offset `0x102aab5`, UTF-16LE),
-which sibling projects call the "sn8encode5 firmware cipher". The original
-`bloody-sn8encode-re` repository that documented this cipher is now
-deleted (404), so the key was re-derived from the containers themselves.
+The decoded image size is **60,336 bytes = `0xEBB0`**, covering offsets **`0x0000..0xEBAF`** inclusive.
 
-## 3. Decoded image layout — observed
-
-| Region | Content | Confidence |
+| Offset / region | Observed bytes or value | Interpretation |
 |---|---|---|
-| `0x0000..0x0003` | header magic `5A B6 6B 7F` (not part of vector table) | observed, meaning unknown |
-| `0x0004` | Cortex-M vector table: SP=`0x200003E0`, Reset=`0x000780F5` (Thumb), NMI=`0x000780C9`, HardFault=`0x000000ED` | high (4 files agree) |
-| `0x0000..0xEBCF` | code+data; marker word `13 98 13 89`/`13 98 13 A9` appears 425× | observed, purpose unknown |
-| `0xEB8C` | ASCII version digit (files show '2','3','0','1') | high |
-| size 60336 = 0xEBD0 | total decoded size, identical in all 4 files | high |
+| `0x0000..0x0003` | `5A B6 6B 7F` | observed header; meaning unknown |
+| `0x0004` | SP word `0x200003E0` | vector-like word; architecture not confirmed |
+| `0x0008` | Reset word `0x000780F5` | vector-like word; target address is outside the supplied image |
+| `0x000C` | HardFault word `0x000000ED` | observed value; meaning not established |
+| `0xEB8C..0xEB8F` | file 0: `32 5E B2 56`; file 1: `33 5E B2 56`; file 2: `30 5E B2 56`; file 3: `31 5E B2 56` | observed bytes; meaning unknown |
+| `0x0000..0xEBAF` | 60,336 bytes | complete decoded image range |
 
-All four files are the **same length** and pair up as near-twins:
-files 0/1 differ in 9 bytes, files 2/3 in 8 bytes, but pair 0/1 vs pair 2/3
-differ in ~41k bytes (69%) — i.e. two firmware builds × two versions each.
+## 4. Anomalies and unresolved interpretation
 
-## 4. What we do NOT claim
+1. **Reset target exceeds image length.** The observed Reset vector is `0x780F5` (Thumb bit set). Clearing the Thumb bit gives `0x780F4`, still greater than the image size `0xEBB0`. Therefore `reset_within_image` is `false`. The image's load/base address is unknown, so this is an address-space anomaly, not proof of a corrupt image.
+2. **HardFault vector value.** The word at offset `0x000C` is `0x000000ED`. Its validity or meaning cannot be established from the supplied files alone.
+3. **Base address unknown.** No confirmed flash/load base address is available. Do not infer one from the Reset value.
+4. **Cortex-M is only a candidate.** The SP/Reset words resemble a Cortex-M vector-table pattern and are reported by code as `cortex_m_vector_heuristic`, not as a confirmed architecture. The vendor executable also contains `SN8F` family strings associated with 8-bit devices. Those strings do not prove that this W60 Max image is an 8-bit image either; they make a definitive Cortex-M conclusion unsafe without chip/board evidence.
+5. **Bytes at `0xEB8C`.** Only the raw four-byte sequences are recorded. The first byte happens to be printable ASCII in each file, but the field's purpose is unknown. Do not call it a version digit or infer a version number.
 
-- Which Sonix/SN32F MCU exactly: the vendor exe references `SN32F` and
-  DongleM models name `SN8F2251B`/`SN8F22E83B`, but the image itself
-  contains no explicit MCU ID string. SP=0x200003E0 (SRAM at 0x20000000)
-  and the vector-table shape indicate an ARM Cortex-M core — the exact
-  chip is **unconfirmed** until descriptors/PCB evidence is captured.
-- Meaning of the 4-byte header magic and of the `1398 13xx` markers.
-- Any bootloader behavior or flash procedure: **not attempted**.
+## 5. What is not established
 
-## 5. Tooling
+- Exact MCU/SoC and instruction-set architecture.
+- Flash/load base address and complete memory map.
+- Meaning of the header, marker words, or bytes at `0xEB8C`.
+- W60 Max USB PID, HID descriptors, or command protocol.
+- Bootloader behavior or a safe firmware-write/recovery procedure. No device-writing or USB-command code is part of this project.
 
-- `tools/firmware_analyzer.py` — decode, hash, entropy, vector, diff report
-  (writes decoded images only to a separate `--save-decoded` directory).
-- `src/blmouse/firmware.py` — library functions (`sn8_decode`,
-  `VectorTableARM.parse`, `detect_format`, Intel HEX parser).
-- Tests: `tests/test_firmware.py` (17 tests, includes the real-container
-  class `TestRealW60MaxContainers` pinning the observed SHA-256 hashes).
+## 6. Tooling and validation
 
-Round-trip safety: `sn8_encode(sn8_decode(x)) == x` is unit-tested, so the
-codec is exactly self-consistent; original files are never written.
+- `src/blmouse/firmware.py`: read-only candidate validation, XOR transform, vector heuristic, and Intel HEX parser.
+- `tools/firmware_analyzer.py`: reports `cortex_m_vector_heuristic`, `reset_within_image`, and raw `bytes_at_0xEB8C`.
+- `analysis/decoded/`: derived images; their paths and SHA-256 values are recorded in [DERIVED_ARTIFACTS.md](DERIVED_ARTIFACTS.md).
+- `tests/test_firmware.py`: 34 test methods, including tests over all four supplied firmware files. The current branch's fresh strict-warning test result is recorded in `analysis/test_log.txt` only after the validation workflow completes.
+
+The XOR round-trip property is a codec consistency check; it does not prove the semantic interpretation of the decoded image.
