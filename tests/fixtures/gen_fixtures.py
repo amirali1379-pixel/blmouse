@@ -52,9 +52,11 @@ def make_synthetic_intel_hex() -> bytes:
 def main() -> None:
     os.makedirs(FIXTURES, exist_ok=True)
     sn8 = make_synthetic_sn8_container()
-    with open(os.path.join(FIXTURES, "synthetic_sn8_container.bin"), "wb") as stream:\n        stream.write(sn8)
+    with open(os.path.join(FIXTURES, "synthetic_sn8_container.bin"), "wb") as stream:
+        stream.write(sn8)
     hexf = make_synthetic_intel_hex()
-    with open(os.path.join(FIXTURES, "synthetic_intel_hex.hex"), "wb") as stream:\n        stream.write(hexf)
+    with open(os.path.join(FIXTURES, "synthetic_intel_hex.hex"), "wb") as stream:
+        stream.write(hexf)
     print("fixtures written:", os.listdir(FIXTURES))
 
 
