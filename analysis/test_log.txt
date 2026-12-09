@@ -1,0 +1,67 @@
+test_binary_container_detected (tests.test_firmware.TestDetectFormat.test_binary_container_detected) ... /home/z/my-project/blmouse/tests/test_firmware.py:85: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/tests/fixtures/fixtures/synthetic_sn8_container.bin'>
+  data = open(p, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_intel_hex_detected (tests.test_firmware.TestDetectFormat.test_intel_hex_detected) ... /home/z/my-project/blmouse/tests/test_firmware.py:78: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/tests/fixtures/fixtures/synthetic_intel_hex.hex'>
+  data = open(p, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_intel_hex_checksum (tests.test_firmware.TestIntegrity.test_intel_hex_checksum) ... ok
+test_sha256_file_streams (tests.test_firmware.TestIntegrity.test_sha256_file_streams) ... /home/z/my-project/blmouse/tests/test_firmware.py:43: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/tests/fixtures/fixtures/synthetic_intel_hex.hex'>
+  self.assertEqual(integrity.sha256_file(p), integrity.sha256_bytes(open(p, "rb").read()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_sha256_known_vector (tests.test_firmware.TestIntegrity.test_sha256_known_vector) ... ok
+test_bad_checksum_rejected (tests.test_firmware.TestIntelHexParser.test_bad_checksum_rejected) ... ok
+test_gap_rejected (tests.test_firmware.TestIntelHexParser.test_gap_rejected) ... ok
+test_linear_data_concat (tests.test_firmware.TestIntelHexParser.test_linear_data_concat) ... /home/z/my-project/blmouse/tests/test_firmware.py:101: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/z/my-project/blmouse/tests/fixtures/fixtures/synthetic_intel_hex.hex' mode='r' encoding='utf-8'>
+  text = open(os.path.join(FIXTURES, "synthetic_intel_hex.hex"), "r").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_parse_fixture (tests.test_firmware.TestIntelHexParser.test_parse_fixture) ... /home/z/my-project/blmouse/tests/test_firmware.py:93: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/z/my-project/blmouse/tests/fixtures/fixtures/synthetic_intel_hex.hex' mode='r' encoding='utf-8'>
+  text = open(os.path.join(FIXTURES, "synthetic_intel_hex.hex"), "r").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_all_decode_to_cortex_m (tests.test_firmware.TestRealW60MaxContainers.test_all_decode_to_cortex_m) ... /home/z/my-project/blmouse/tests/test_firmware.py:136: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_0_33.hexEncode'>
+  data = open(os.path.join(FW, name), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/z/my-project/blmouse/tests/test_firmware.py:136: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_1_33.hexEncode'>
+  data = open(os.path.join(FW, name), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/z/my-project/blmouse/tests/test_firmware.py:136: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_2_33.hexEncode'>
+  data = open(os.path.join(FW, name), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/z/my-project/blmouse/tests/test_firmware.py:136: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_3_33.hexEncode'>
+  data = open(os.path.join(FW, name), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_file_pairs (tests.test_firmware.TestRealW60MaxContainers.test_file_pairs) ... /home/z/my-project/blmouse/tests/test_firmware.py:166: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_0_33.hexEncode'>
+  return open(os.path.join(FW, self.FILES[i]), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/z/my-project/blmouse/tests/test_firmware.py:166: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_1_33.hexEncode'>
+  return open(os.path.join(FW, self.FILES[i]), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/z/my-project/blmouse/tests/test_firmware.py:166: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_2_33.hexEncode'>
+  return open(os.path.join(FW, self.FILES[i]), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/z/my-project/blmouse/tests/test_firmware.py:166: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_3_33.hexEncode'>
+  return open(os.path.join(FW, self.FILES[i]), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_raw_hashes_stable (tests.test_firmware.TestRealW60MaxContainers.test_raw_hashes_stable) ... ok
+test_version_digits_appear (tests.test_firmware.TestRealW60MaxContainers.test_version_digits_appear) ... /home/z/my-project/blmouse/tests/test_firmware.py:159: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/FW/W60Max_P3332A_528_0_33.hexEncode'>
+  data = open(os.path.join(FW, "W60Max_P3332A_528_0_33.hexEncode"), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_decoded_header_and_vector (tests.test_firmware.TestSn8Container.test_decoded_header_and_vector) ... /home/z/my-project/blmouse/tests/test_firmware.py:49: ResourceWarning: unclosed file <_io.BufferedReader name='/home/z/my-project/blmouse/tests/fixtures/fixtures/synthetic_sn8_container.bin'>
+  self.raw = open(self.path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_entropy_drops_after_decode (tests.test_firmware.TestSn8Container.test_entropy_drops_after_decode) ... ok
+test_filler_decodes_to_zero (tests.test_firmware.TestSn8Container.test_filler_decodes_to_zero) ... ok
+test_roundtrip (tests.test_firmware.TestSn8Container.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.040s
+
+OK
