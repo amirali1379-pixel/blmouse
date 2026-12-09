@@ -391,3 +391,12 @@ The current decoded W60 Max vector-like values are SP `0x200003E0` and reset `0x
 5. Compare container and macro formats only after positive format identity evidence.
 
 No binary was executed, no mouse was contacted, no USB traffic was sent, no device/firmware writes were performed, and `FW/` remains unchanged.
+
+
+## 13. WorkShop8 executable — initial static result
+
+The exact `BloodyWorkShop8.exe` in the branch was parsed statically. Its pinned repository SHA-256 is `ecc019f4470977ae47e7145ef4a1296f1a0435ed1d310a0c4f763a1441ab9ae1`. PE metadata identifies a 32-bit I386 / PE32 executable with nine sections. The import table includes `HidD_GetFeature`, `HidD_SetFeature`, `HidP_GetCaps`, and host input APIs including `SetWindowsHookExW`, `GetCursorPos`, `GetAsyncKeyState`, `SendInput`, and `mouse_event`.
+
+Macro-related metadata includes `TdbAccountMacrosProcessor`, `TdbMacroFileListingThread`, `TmacroeditRecordForm`, `TmacroeditStatementForm`, `TtabMacroEdit3`, delay-related class names, and suffix strings `.amc` / `.amc2`. This establishes macro editor/file-listing and delay UI/data structures plus HID and host-input subsystems in the same executable. It does not yet establish a call path between them or where the W60 Max macro executes.
+
+The global hook and cursor APIs are a lead for WorkShop's host-side gesture subsystem; they must not be mistaken for proof of a per-device physical sensor X/Y feed. The exact macro trigger and serialization path remain the P1 blocker. The static parser and tests are documented in [REVERSE_ENGINEERING_ROADMAP.md](REVERSE_ENGINEERING_ROADMAP.md).
