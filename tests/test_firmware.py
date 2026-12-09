@@ -1,7 +1,9 @@
 """Read-only firmware tests using synthetic fixtures and pinned W60 Max files."""
 from __future__ import annotations
 
+import json
 import os
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -66,6 +68,14 @@ class TestSn8Container(unittest.TestCase):
     def test_negative_vector_offset_rejected(self):
         with self.assertRaises(ValueError):
             firmware.VectorTableARM.parse(b"1234", offset=-1)
+
+    def test_incomplete_vector_metadata_uses_none_paths(self):
+        short_image = b"\x00" * 8
+        vector = firmware.VectorTableARM.parse(short_image)
+        self.assertIsNone(vector.reset)
+        bytes_at, reset_within = firmware._image_metadata(short_image, vector)
+        self.assertIsNone(bytes_at)
+        self.assertFalse(reset_within)
 
     def test_filler_decodes_to_zero(self):
         self.assertEqual(self.raw[0x20:0x24], self.key)
@@ -230,6 +240,30 @@ class TestRealW60MaxContainers(unittest.TestCase):
         images = [(FW / name).read_bytes() for name in self.FILES]
         self.assertEqual(sum(a != b for a, b in zip(images[0], images[1])), 9)
         self.assertEqual(sum(a != b for a, b in zip(images[2], images[3])), 8)
+
+    def test_json_cli_reports_current_schema_for_all_four_files(self):
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "firmware_analyzer.py"), "--json"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        report = json.loads(completed.stdout)
+        entries = {
+            entry["file"]: entry
+            for entry in report["files"]
+            if entry.get("format") == "w60max-xor-container"
+        }
+        self.assertEqual(set(entries), set(self.FILES))
+        for name, entry in entries.items():
+            with self.subTest(file=name):
+                decoded = entry["decoded"]
+                self.assertIn("cortex_m_vector_heuristic", decoded)
+                self.assertIn("reset_within_image", decoded)
+                self.assertIn("bytes_at_0xEB8C", decoded)
+                self.assertNotIn("version_hint", decoded)
+                self.assertNotIn("cortex_m_vector", decoded)
 
     def test_analyzer_refuses_unrecognized_binary(self):
         with self.assertRaisesRegex(ValueError, "does not match"):

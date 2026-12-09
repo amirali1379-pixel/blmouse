@@ -3,38 +3,32 @@
 **Repository:** https://github.com/amirali1379-pixel/blmouse  
 **Target:** Bloody W60 Max  
 **Working branch:** `fix/handoff-and-firmware-validation`  
-**Validated implementation revision:** `33463f63876554a8b1f85060fc81e6067ebe5b8c`  
-**Validation-log commit:** `9a49292b708bd9d1271f5da9cc873cea610f2838`  
-**Validation workflow:** run 8, GitHub Actions run ID `48206535744`, conclusion `success`.
+**Last independently verified baseline implementation:** `33463f63876554a8b1f85060fc81e6067ebe5b8c`  
+**Baseline validation:** Run 8, GitHub Actions run ID `48206535744`, conclusion `success`.  
+**Current change validation:** pending; do not record a new run number or claim a result until Actions completes.
 
 ## Current verified status
 
-The branch contains a read-only firmware analysis implementation, a stricter Intel HEX parser, synthetic fixtures, 34 unit tests, documentation corrections, and a branch-scoped validation workflow.
+The branch contains read-only firmware analysis, a stricter Intel HEX parser,
+synthetic fixtures, and documentation that separates observations from
+interpretation. The exact W60 Max MCU, flash/load base address, USB PID, HID
+descriptors, and device protocol are **not established**. The ARM/Cortex-M
+interpretation remains a heuristic candidate only.
 
-The exact W60 Max MCU, flash/load base address, USB PID, HID descriptors, and device protocol are **not established**. The ARM/Cortex-M interpretation remains a heuristic candidate only. No code that sends USB commands or writes/configures the physical device was added.
-
-## Latest validation result
-
-Executed on the GitHub Actions runner from the repository root against implementation revision `33463f63876554a8b1f85060fc81e6067ebe5b8c`.
-
-- Python: **3.15.2**
-- UTC time: **2026-12-09T01:38:35Z**
-- Python syntax compilation: passed for `src/blmouse/*.py`, `tools/*.py`, `tests/test_firmware.py`, and `tests/fixtures/gen_fixtures.py`.
-- Fixture regeneration: `python3 tests/fixtures/gen_fixtures.py` completed successfully.
-- Exact test command: `python3 -W error::ResourceWarning -m unittest discover -s tests -v`
-- Result: **Ran 34 tests in 0.152s — OK**. No ResourceWarning was emitted.
-- `sha256sum analysis/decoded/*.bin`: all four hashes matched [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md).
-- `sha256sum BloodyWorkShop8.exe BridgeToUser.exe Dll/*.dll`: all four vendor-reference hashes matched [docs/INVENTORY.md](docs/INVENTORY.md).
-- Branch-scope check: no changed path under `FW/`.
-- Full output: `analysis/test_log.txt`; it was committed in `9a49292b708bd9d1271f5da9cc873cea610f2838`.
-
-The workflow also checks the branch diff against `main`, compiles Python files, regenerates the synthetic fixtures, runs the strict-warning test command, verifies both hash groups, and commits the fresh test log. Documentation-only changes to this handoff do not trigger another test run.
+No code that sends USB commands or writes/configures the physical device is
+part of this scope.
 
 ## Firmware observations — do not over-interpret
 
-The four original files under `FW/` are each 60,336 bytes. Applying the observed repeating XOR key `A8 F3 73 7D` yields the same four-byte header `5A B6 6B 7F` and the vector-like words recorded in [docs/FIRMWARE_FORMAT.md](docs/FIRMWARE_FORMAT.md).
+The four original files under `FW/` are each 60,336 bytes. Applying a
+candidate repeating XOR key `A8 F3 73 7D` yields the same four-byte header
+`5A B6 6B 7F` and the vector-like words recorded in
+[docs/FIRMWARE_FORMAT.md](docs/FIRMWARE_FORMAT.md). This is a transform
+derived from the supplied files; the complete container format and any
+upstream specification remain unknown.
 
-The decoded image length is `0xEBB0`, with valid byte offsets `0x0000..0xEBAF`.
+The decoded image length is `0xEBB0`, with valid byte offsets
+`0x0000..0xEBAF`.
 
 Raw bytes at `0xEB8C..0xEB8F`:
 - file 0: `32 5E B2 56`
@@ -42,62 +36,134 @@ Raw bytes at `0xEB8C..0xEB8F`:
 - file 2: `30 5E B2 56`
 - file 3: `31 5E B2 56`
 
-These are observed bytes; their meaning is unknown. Do not label them a version field.
+These are observed bytes; their meaning is unknown. Do not label them a
+version field. Files 0/1 differ at 9 byte positions; files 2/3 differ at 8.
+That does not prove a build/version relationship.
 
 ## Known anomalies
 
-1. **Reset vector outside the supplied image.** The observed Reset word is `0x780F5` (Thumb bit set). Clearing the Thumb bit gives `0x780F4`, still greater than the image length `0xEBB0`. The analyzer reports `reset_within_image: false`. This is an address-range observation, not proof of corruption.
-2. **HardFault vector word.** The word at offset `0x000C` is `0x000000ED`; its interpretation is unverified.
-3. **Base/load address unknown.** There is no confirmed base address, so the absolute Reset value cannot be mapped to this image from current evidence.
-4. **Cortex-M is a candidate, not a fact.** The vector-like words are suggestive, but the vendor executable also contains `SN8F` family strings associated with 8-bit devices. Neither those strings nor the vector heuristic alone identifies the W60 Max MCU. The CLI field is deliberately named `cortex_m_vector_heuristic`.
+1. **Reset vector outside the supplied image.** The observed Reset word is
+   `0x780F5` (Thumb bit set). Clearing the Thumb bit gives `0x780F4`,
+   still greater than the image length `0xEBB0`. The analyzer reports
+   `reset_within_image: false`. This is an address-range observation,
+   not proof of corruption.
+2. **HardFault vector word.** The word at offset `0x000C` is
+   `0x000000ED`; its interpretation is unverified.
+3. **Base/load address unknown.** There is no confirmed base address, so
+   the absolute Reset value cannot be mapped to this image from current
+   evidence.
+4. **Cortex-M is a candidate, not a fact.** The vector-like words are
+   suggestive, but sibling/vendor strings do not identify the W60 Max MCU.
+   Neither those strings nor the vector heuristic is sufficient.
+5. **Bytes at `0xEB8C`.** Their purpose is unknown; do not infer a version
+   digit or version number.
 
 ## Derived artifacts and vendor reference files
 
-- Decoded files and complete SHA-256 values: [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md).
-- Vendor executable/DLL sizes and SHA-256 values plus redistribution warning: [docs/INVENTORY.md](docs/INVENTORY.md).
-- The vendor executables and DLLs were **not removed**. The decision to keep or remove them belongs to the repository owner; redistribution rights must be confirmed before repackaging or redistribution.
+- Decoded files and SHA-256 values: [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md) and [SHA256SUMS.derived](SHA256SUMS.derived).
+- Vendor executable/DLL hashes and redistribution warning:
+  [docs/INVENTORY.md](docs/INVENTORY.md) and [SHA256SUMS.vendor](SHA256SUMS.vendor).
+- Vendor executables and DLLs remain in the repository. The decision to
+  keep or remove them belongs to the repository owner; redistribution
+  rights must be confirmed before repackaging or redistribution.
 
 ## Repository map
 
-- `FW/`: original firmware inputs; immutable for this task.
-- `analysis/decoded/`: decoded derivatives; hashes in `docs/DERIVED_ARTIFACTS.md`.
-- `analysis/test_log.txt`: fresh strict-warning test output and SHA-256 command output.
-- `src/blmouse/firmware.py`: read-only candidate validation, XOR transform, vector heuristic, Intel HEX parser.
+- `FW/`: original firmware inputs; immutable.
+- `analysis/decoded/`: decoded derivatives; hashes in `SHA256SUMS.derived`.
+- `analysis/test_log.txt`: local/manual log only when deliberately updated;
+  CI logs are uploaded as workflow artifacts.
+- `src/blmouse/firmware.py`: read-only candidate validation, XOR transform,
+  vector heuristic, Intel HEX parser.
 - `src/blmouse/analyze.py`: read-only inventory and analysis.
 - `src/blmouse/integrity.py`: SHA-256/checksum helpers.
 - `src/blmouse/usb.py`: evidence registry; W60 Max PID/protocol remain unknown.
 - `tools/firmware_info.py`, `tools/firmware_analyzer.py`: read-only CLI tools.
 - `tests/fixtures/`: synthetic fixtures and `gen_fixtures.py`.
-- `tests/test_firmware.py`: 34 test methods.
-- `.github/workflows/validate.yml`: branch-scoped validation workflow.
+- `tests/test_firmware.py`: unit tests, including the subprocess JSON CLI test.
+- `docs/RESEARCH_SOURCES.md`: research URLs, license/provenance notes, and
+  explicit sibling-model limitations.
+- `docs/USB_HID_PROTOCOL.md`: protocol evidence boundaries and passive capture plan.
+- `docs/TEST_PLAN.md`: automated, hash, and hardware validation plan.
+- `docs/DEVICE_IDENTIFICATION.md`: device identity evidence and unknowns.
+- `docs/DERIVED_ARTIFACTS.md`: derived artifact inventory.
+- `docs/INVENTORY.md`: repository and vendor binary inventory.
+- `SHA256SUMS.derived`, `SHA256SUMS.vendor`: independent hash manifests.
+- `pyproject.toml`: minimal project metadata and tested Python floor.
+- `.github/workflows/validate.yml`: push/PR validation matrix and artifact upload.
+
+## CI history
+
+The following history was read from GitHub Actions:
+
+| Run | Run ID | Result | Observed reason |
+|---:|---:|---|---|
+| 1 | `48206152265` | failure | 12 test errors because synthetic fixtures were looked up under `tests/` after they were located under `tests/fixtures/`; the log includes `FileNotFoundError`. |
+| 3 | `48206280187` | failure | The 34-test suite completed, but the workflow failed while pushing the bot-generated test-log commit: Git rejected the push as non-fast-forward. Hash comparison steps also reported mismatches in that run's log. |
+| 5 | `48206441601` | failure | The 34-test suite completed, but the bot-generated test-log push was rejected as non-fast-forward; the log also recorded hash comparison mismatches. |
+| 8 | `48206535744` | success | Commit `33463f63876554a8b1f85060fc81e6067ebe5b8c`; 34 tests passed and both derived/vendor hash checks matched. |
+
+Commits after `33463f63876554a8b1f85060fc81e6067ebe5b8c` and before
+the current validation work were limited to handoff/test-log documentation
+updates. CI no longer commits test logs; each Python matrix job uploads its
+log as an artifact.
 
 ## Safety constraints
 
 1. Do not modify anything under `FW/`.
-2. Do not add code that sends USB commands, feature reports, configuration writes, unlocks, SPI requests, flash operations, or bootloader jumps.
+2. Do not add code that sends USB commands, HID feature reports, configuration
+   writes, unlocks, SPI requests, flash operations, or bootloader jumps.
 3. Keep analysis and hardware identification passive/read-only.
-4. Do not infer W60 Max PID, HID descriptors, model ID, MCU, base address, or command semantics from sibling models.
+4. Do not infer W60 Max PID, HID descriptors, model ID, MCU, base address, or
+   command semantics from sibling models.
 5. Do not treat a heuristic vector-table pattern as architecture identification.
 6. Do not infer meaning from the raw bytes at `0xEB8C`.
 7. Preserve originals and record hashes for derived artifacts.
 8. The vendor executable/DLL keep-or-remove decision belongs to the repository owner.
+9. An unknown binary must remain unknown unless direct evidence supports a
+   specific classification.
+10. A test may be reported as passed only after it was actually executed and
+    its result is available from the test output or Actions run.
+11. Upstream code may be reused only after a precise license, provenance, and
+    compatibility review; otherwise do not copy it.
+
+## Remaining work — ordered
+
+1. Passively record USB descriptors (VID/PID, interfaces, HID report
+   descriptor) using standard enumeration/`GET_DESCRIPTOR` only; no HID
+   feature report and no vendor command.
+2. Capture a PCAP of one identification exchange performed by the official
+   vendor application; hash the capture and record notes. Capture passively,
+   without injection or replay.
+3. Identify the MCU from independent evidence (PCB, descriptors, and/or
+   firmware); do not infer it from sibling models.
+4. Complete the `RESEARCH_SOURCES.md` audit: exact URL, commit, license,
+   provenance, and whether any code was used.
+5. Obtain the repository owner's decision about the vendor EXE/DLL files and
+   redistribution rights.
+6. Any capability that writes to the device requires a separate safety review
+   and is currently outside scope.
 
 ## Milestone checklist
 
 - [x] Inspect actual repository files and current implementation.
 - [x] Keep the branch diff free of changes under `FW/`.
-- [x] Replace version-field interpretation with raw byte reporting and tests across all four files.
-- [x] Correct image size/range and document the address/architecture anomalies.
-- [x] Rename the CLI vector result to `cortex_m_vector_heuristic` and report `reset_within_image`.
-- [x] Record decoded-artifact paths and SHA-256 values; verify with `sha256sum`.
-- [x] Record vendor executable/DLL SHA-256 values and redistribution warning without removing the files.
-- [x] Relocate synthetic fixtures to `tests/fixtures/` and correct the generator path.
-- [x] Add `.gitignore` and `README.md`.
-- [x] Run 34 tests with ResourceWarnings treated as errors; save fresh output.
-- [x] Update this handoff with the actual validation revision and results.
-- [ ] Capture physical W60 Max USB descriptors passively.
+- [x] Replace version-field interpretation with raw bytes at `0xEB8C`.
+- [x] Correct image size/range and document address/architecture anomalies.
+- [x] Keep the Cortex-M result explicitly heuristic.
+- [x] Record decoded-artifact hashes in a separate manifest.
+- [x] Record vendor executable/DLL hashes and redistribution warning.
+- [x] Relocate synthetic fixtures to `tests/fixtures/` and correct generator paths.
+- [x] Run the baseline strict-warning suite on Actions Run 8 (34 tests).
+- [ ] Audit research licenses/provenance.
+- [ ] Capture passive vendor identification exchange.
+- [ ] Capture passive USB descriptors.
 - [ ] Identify the actual MCU and corroborate the flash/load base address.
-- [ ] Establish the meaning of the vector-like words and bytes at `0xEB8C` from independent evidence.
+- [ ] Establish the meaning of vector-like words and bytes at `0xEB8C` independently.
 - [ ] Complete the vendor redistribution-rights review.
+- [ ] Validate the current change on the configured Python matrix and record the
+      actual commit, run ID, and test result after a green Actions run.
 
-**Do not mark hardware identification or the full firmware format as complete until the unchecked evidence items are independently established.**
+**Do not mark hardware identification, complete firmware format, license audit,
+or vendor redistribution review complete until their evidence items are
+independently established.**

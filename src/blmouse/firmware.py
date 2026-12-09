@@ -272,17 +272,29 @@ class Sn8ContainerAnalysis:
     notes: list[str] = field(default_factory=list)
 
 
+def _image_metadata(
+    decoded: bytes, vector: VectorTableARM
+) -> tuple[Optional[str], bool]:
+    """Return optional marker bytes and reset-range status for an image.
+
+    Incomplete images/vector tables retain explicit unavailable values instead
+    of manufacturing a reset address or marker field.
+    """
+    bytes_at_0xEB8C = None
+    if len(decoded) >= 0xEB90:
+        bytes_at_0xEB8C = decoded[0xEB8C:0xEB90].hex(" ").upper()
+    reset_address = None if vector.reset is None else (vector.reset & ~1)
+    reset_within_image = reset_address is not None and reset_address < len(decoded)
+    return bytes_at_0xEB8C, reset_within_image
+
+
 def analyze_sn8_container(path: str, data: bytes) -> Sn8ContainerAnalysis:
     """Analyze a candidate only after the W60 Max signatures validate."""
     if not is_w60max_xor_container(data):
         raise ValueError("input does not match the observed W60 Max XOR-container signatures")
     decoded = sn8_decode(data)
     vector = VectorTableARM.parse(decoded)
-    bytes_at_0xEB8C = None
-    if len(decoded) >= 0xEB90:
-        bytes_at_0xEB8C = decoded[0xEB8C:0xEB90].hex(" ").upper()
-    reset_address = None if vector.reset is None else (vector.reset & ~1)
-    reset_within_image = reset_address is not None and reset_address < len(decoded)
+    bytes_at_0xEB8C, reset_within_image = _image_metadata(decoded, vector)
     return Sn8ContainerAnalysis(
         path=path,
         raw_sha256=hashlib.sha256(data).hexdigest(),
