@@ -113,3 +113,15 @@ Values found only in one sibling source (including bootloader re-enumeration PID
 ## Source-use policy
 
 The projects above are architecture/protocol references only. No third-party source code has been copied into this repository. Any future reuse requires a separate license, provenance, and hardware-compatibility review.
+
+
+## 11. Bloody family-wide architecture review — added 2026-12-09
+
+- Full cross-model comparison: [BLOODY_FAMILY_ARCHITECTURE_REVIEW.md](BLOODY_FAMILY_ARCHITECTURE_REVIEW.md).
+- Adds a layer-by-layer comparison of A70, A90, V7/V7M, W95 Max, P85, older V8/V8M, W60 Pro/W70 Max, R36 Ultra and adjacent macro-format projects.
+- Key additional evidence: OpenBlood's README and feature tracker distinguish its physically tested A70 from other WorkShop 8 wired firmware families modeled through virtual images; it reports 62 accepted wired firmware-family identifiers and 252 analyzed images / 248 accepted virtual models. These counts are OpenBlood project claims, not a statement that all retail models were physically tested.
+- Key architectural conclusion: recurring configuration-record conventions do not prove a common macro interpreter. Device-side stored sequences and host-side WorkShop/macro/gesture paths both appear in Bloody research.
+- Physical relative X/Y in A70/A90 Linux gesture projects is distinct from macro-generated pointer movement and vendor HID button/configuration status.
+- R36 Ultra research documents separate keyboard, mouse, and configuration HID interfaces on that receiver; this is a useful example of transport separation, not a universal wired-Bloody interface map.
+- WorkShop 8 XML versus Bloody7 AMC/MGN and Oscar X7 AMC remain separate artifact classes pending primary format/compiler evidence.
+- No source code copied; no device contacted; no USB traffic or writes; no changes under FW/.
