@@ -19,7 +19,7 @@ python3 tools/firmware_analyzer.py --json
 sha256sum analysis/decoded/*.bin
 ```
 
-Synthetic fixtures are generated in `tests/fixtures/`. The validation workflow records its strict-warning test output in `analysis/test_log.txt`.
+Synthetic fixtures are generated in `tests/fixtures/`. The validation workflow compiles the Python sources, regenerates synthetic fixtures, records strict-warning test output in `analysis/test_log.txt`, and checks decoded/vendor-file hashes.
 
 ## Safety
 
