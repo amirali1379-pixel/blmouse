@@ -151,3 +151,12 @@ The projects above are architecture/protocol references only. No third-party sou
 - W60 Max official product specification: https://www.bloody.com/en/product.php?id=233&pid=10 — MAX BC3332-A sensor, 512 KB onboard memory and WorkShop8 listing.
 - W60 Max official WorkShop8 page: https://www.bloody.com/en/Detailed.php?cid=233&rid=1 — current page lists Bloody WorkShop8 V2026.1202_MUI, posted 2026-12-02.
 - Architecture caution: W60 Max's current vector-like reset value 0x000780F5 points outside the 0xEBB0-byte payload under a zero-based interpretation. Cortex-M remains a heuristic; load/base mapping and MCU are unknown. A60cir SN8 evidence is not W60 Max MCU proof.
+
+
+## 2026-12-09 — exact WorkShop8 executable static inventory
+- `BloodyWorkShop8.exe` in this branch: 23,218,712 bytes; SHA-256 `ecc019f4470977ae47e7145ef4a1296f1a0435ed1d310a0c4f763a1441ab9ae1` (repository inventory).
+- PE metadata from read-only parsing: I386 / PE32, 9 sections, image base `0x00400000`, entry RVA `0x64F0`, PE timestamp field `1794367161` (2026-11-11 03:19:21 UTC). PE timestamp is not treated as product version.
+- HID import table: `HidD_GetFeature`, `HidD_SetFeature`, `HidP_GetCaps` and HID preparsed-data/attribute helpers.
+- Host input imports: `SetWindowsHookExW`, `GetCursorPos`, `GetAsyncKeyState`, `SendInput`, `mouse_event`. Their presence establishes host input/gesture code, not the W60 Max Macro execution path.
+- Macro/editor strings: `TdbAccountMacrosProcessor`, `TdbMacroFileListingThread`, `TmacroeditRecordForm`, `TmacroeditStatementForm`, `TtabMacroEdit3`, `TodmbDelayBrick`, `TodmeDelaySet`, `TultracomboDelay`, `.amc`, `.amc2`, and `TestMacro\\TestMacro.amc`.
+- Reproducible static inventory: `tools/pe_static_inventory.py`; regression coverage: `tests/test_pe_static_inventory.py`. The binary is never executed.
