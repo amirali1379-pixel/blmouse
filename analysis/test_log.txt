@@ -1,5 +1,5 @@
 Python: Python 3.15.2
-UTC date: 2026-12-09T01:36:08Z
+UTC date: 2026-12-09T01:36:57Z
 Working directory: repository root
 Command: python3 -W error::ResourceWarning -m unittest discover -s tests -v
 test_empty_file (test_firmware.TestDetectFormat.test_empty_file) ... ok
@@ -38,7 +38,7 @@ test_partial_vector_word_ignored (test_firmware.TestSn8Container.test_partial_ve
 test_roundtrip (test_firmware.TestSn8Container.test_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 34 tests in 0.080s
+Ran 34 tests in 0.130s
 
 OK
 
@@ -48,3 +48,10 @@ Command: sha256sum analysis/decoded/*.bin
 67b98ef92274ae0e18e64e0bc490704137c2ceb138d7cccde47455f6b39c6865  analysis/decoded/W60Max_P3332A_528_2_33.decoded.bin
 d3a6c6ac6d821d033a1f3d3ec4ac7640f384dcfcfad5dd08c0eb1dc5102780e4  analysis/decoded/W60Max_P3332A_528_3_33.decoded.bin
 Derived artifact SHA-256: MATCH
+
+Command: sha256sum BloodyWorkShop8.exe BridgeToUser.exe Dll/*.dll
+ecc019f4470977ae47e7145ef4a1296f1a0435ed1d310a0c4f763a1441ab9ae1  BloodyWorkShop8.exe
+c952594ee60aa179aeb23dce6a0e35a12194918b8f0a6c8059a534ece22b6728  BridgeToUser.exe
+8628cdf0372af7f9478d2b7b86bdf9c1f94f7de65966160bc2e1b6d94fc14149  Dll/DLL_PenSuit.dll
+0d094f59da17e3c66c4d31d536b58c01548b2edb3105eda75290580ab87a1e8f  Dll/DLL_ZoomControl.dll
+Vendor reference SHA-256: MATCH
