@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from blmouse import firmware, integrity  # noqa: E402
 
-FIXTURES = HERE / "fixtures" / "fixtures"
+FIXTURES = HERE
 FW = ROOT / "FW"
 
 
@@ -217,9 +217,14 @@ class TestRealW60MaxContainers(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertEqual(integrity.sha256_file(str(FW / name)), digest)
 
-    def test_version_digit_appears(self):
-        decoded = firmware.sn8_decode((FW / self.FILES[0]).read_bytes())
-        self.assertEqual(chr(decoded[0xEB8C]), "2")
+    def test_bytes_at_0xeb8c_are_reported_without_semantic_label(self):
+        expected = ["32 5E B2 56", "33 5E B2 56", "30 5E B2 56", "31 5E B2 56"]
+        for name, expected_bytes in zip(self.FILES, expected):
+            with self.subTest(file=name):
+                data = (FW / name).read_bytes()
+                result = firmware.analyze_sn8_container(name, data)
+                self.assertEqual(result.bytes_at_0xEB8C, expected_bytes)
+                self.assertFalse(result.reset_within_image)
 
     def test_pair_diffs(self):
         images = [(FW / name).read_bytes() for name in self.FILES]
