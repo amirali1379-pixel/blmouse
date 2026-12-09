@@ -22,6 +22,14 @@ Synthetic fixtures validate parser behavior but do not prove compatibility with 
 
 `tests/test_research_evidence.py` adds documentation/evidence-boundary regression checks. It verifies that the research records cite separate W60 Max-specific and general WorkShop8 support sources; keep the A60cir/SN8/P3332A project scoped as a lineage lead rather than W60 Max proof; distinguish OpenBlood virtual-model counts from physical-device validation; retain the multiple-controller caveat; and keep physical sensor X/Y separate from macro-generated movement and vendor HID status. These are documentation-integrity tests: they guard against accidental overclaiming but do not independently validate upstream projects or establish W60 Max hardware compatibility.
 
+## Vendor PE static inventory
+
+```bash
+python3 tools/pe_static_inventory.py BloodyWorkShop8.exe
+```
+
+`tests/test_pe_static_inventory.py` checks malformed-input rejection and, when the vendor binary is present, its pinned SHA-256, PE32/I386 identity, section count, image base, entry RVA, HID imports, host input API imports, and macro/delay metadata strings. The executable is parsed as data only; it is never loaded or executed.
+
 ## CLI checks
 
 ```bash
