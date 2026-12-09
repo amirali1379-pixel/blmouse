@@ -91,6 +91,9 @@ That does not prove a build/version relationship.
 - `tests/test_firmware.py`: unit tests, including the subprocess JSON CLI test.
 - `docs/MOTION_GATED_MACRO_RESEARCH.md`: comparable projects, exact gate
   design, Bloody-specific evidence gaps, implementation paths, and test plan.
+- `docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md`: model-by-model catalog of
+  public Bloody/A4Tech reverse-engineering projects, macro/protocol findings,
+  license status, evidence limits, and relevance to W60 Max.
 - `docs/RESEARCH_SOURCES.md`: research URLs, license/provenance notes, and
   explicit sibling-model limitations.
 - `docs/USB_HID_PROTOCOL.md`: protocol evidence boundaries and passive capture plan.
