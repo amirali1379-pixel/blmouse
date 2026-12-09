@@ -12,6 +12,10 @@ Original firmware files in `FW/` are immutable. Derived decoded outputs and thei
 
 The catalog of publicly found Bloody/A4Tech mouse reverse-engineering and protocol projects, including exact model scope, source files, macro findings, protocol evidence, license status, and W60 Max relevance, is in [docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md](docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md). It separates verified model-specific findings from sibling-model clues and unavailable/unlicensed sources.
 
+## W60 Max lineage bridge
+
+New evidence connects the W60 Max BC3332-A/P3332A sensor designation and official WorkShop8 support to a highly relevant A60cir/Bloody7/Sonix SN8 reverse-engineering lead. The exact MCU, container cipher, HID protocol and macro interpreter remain unproven. See [docs/BLOODY_FAMILY_ARCHITECTURE_REVIEW.md](docs/BLOODY_FAMILY_ARCHITECTURE_REVIEW.md) for the evidence and reuse matrix.
+
 ## Bloody family-wide architecture review
 
 The cross-model review of A70, A90, V7/V7M, W95 Max, P85, V8/V8M, W60 Pro/W70 Max, R36 Ultra and related macro-format projects is documented in [docs/BLOODY_FAMILY_ARCHITECTURE_REVIEW.md](docs/BLOODY_FAMILY_ARCHITECTURE_REVIEW.md). It separates shared conventions, model-specific facts, evidence classes, licensing, and unknowns. The strongest current conclusion is that configuration-record patterns recur across some WorkShop 8 wired families, while a universal macro interpreter or sensor-motion path is not established.
