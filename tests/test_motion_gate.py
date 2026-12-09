@@ -2,7 +2,12 @@
 
 These tests do not claim to exercise Bloody WorkShop or W60 Max hardware.
 """
+import sys
 import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 from blmouse.motion_gate import ClickRoute, RecentMotionGate
 
