@@ -24,6 +24,10 @@ The cross-model review of A70, A90, V7/V7M, W95 Max, P85, V8/V8M, W60 Pro/W70 Ma
 
 The current design and evidence assessment for running the existing macro only when the sensor has recently reported physical movement is in [docs/MOTION_GATED_MACRO_RESEARCH.md](docs/MOTION_GATED_MACRO_RESEARCH.md). The feature is architecturally plausible, but W60 Max's macro execution location, sensor path, macro dispatcher, MCU, and firmware address map are not yet established. This is documentation only; no firmware or device writes are included.
 
+## Prioritized reverse-engineering roadmap
+
+The ordered investigation plan, evidence gates, safety constraints, and current comparative findings for Macro execution, physical sensor X/Y, firmware architecture, WorkShop8, and firmware formats are recorded in [docs/REVERSE_ENGINEERING_ROADMAP.md](docs/REVERSE_ENGINEERING_ROADMAP.md). The active first pass is to identify the W60 Max Macro execution/trigger path, then establish the physical sensor-motion path. No real-device testing is authorized in this phase.
+
 ## Validation
 
 From the repository root:
