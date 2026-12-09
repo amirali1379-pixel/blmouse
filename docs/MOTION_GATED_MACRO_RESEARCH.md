@@ -362,3 +362,32 @@ No third-party source code was copied into this project.
 This document is research and design only. It adds no USB sender, HID feature-report writer, device configuration writer, unlock, SPI, bootloader, firmware flasher, or firmware patch. It does not modify anything under `FW/`.
 
 Do not infer that a feature is safe or supported merely because a sibling mouse has a similar macro editor. Do not make anti-cheat detection claims.
+
+
+## 12. Continued comparative research — 2026-12-09
+
+The first follow-up pass inspected the upstream A70 and A90 research documents and source, not just their README summaries.
+
+### A70 — device-side sequence evidence and host-side motion evidence
+
+OpenBlood's `docs/protocol/left-click-programming.md` reports physical A70 tests where stored button sequences emitted HID button events while WorkShop was closed. Its `full-key-programming.md` separates stored button-table sequences from host-handled profile/application actions. The A70 host gesture path separately reads raw relative X/Y from the physical input device and groups motion by `SYN_REPORT`. This establishes both device-side and host-side execution paths on that A70; it does not identify the W60 Max path.
+
+### A90 — source compiler, firmware dispatch, and signal separation
+
+The A90 `docs/research/MACROS.md` documents source macro text, compiled instruction words and firmware dispatch. Importantly, the document explicitly says actual macro execution on the mouse remains untested. The A90 `docs/research/GESTURE-RUNTIME.md` and `src/linux_input.rs` use physical relative X/Y from the separate evdev input interface. Its `src/vendor_input.rs` parser treats vendor report `07 01` as button bits, wheel, profile and sensitivity state; it does not decode physical X/Y.
+
+**New engineering consequence:** a vendor HID button/status notification must not be treated as the physical sensor-motion stream. The physical relative motion source and the macro trigger source must be mapped independently. This is now an explicit P3 requirement in [REVERSE_ENGINEERING_ROADMAP.md](REVERSE_ENGINEERING_ROADMAP.md).
+
+### W60 Max firmware architecture caution
+
+The current decoded W60 Max vector-like values are SP `0x200003E0` and reset `0x000780F5`; the payload is `0xEBB0` bytes, so the reset target is outside the payload's simple zero-based range. The current Cortex-M classification is heuristic and the image load/base mapping is unresolved. The `SN8` naming in existing helper identifiers and the A60cir P3332A/SN8 lead do not establish that W60 Max is a Sonix SN8 device. Confirm the architecture and address mapping before disassembly claims or function labels are trusted.
+
+### Updated research sequence
+
+1. Trace WorkShop8 macro import → compile → bind → upload/host dispatch → trigger → execution.
+2. Establish W60 Max MCU/instruction set and image base mapping.
+3. Trace physical sensor X/Y acquisition separately from physical button edges and macro-generated movement.
+4. Map W60 Max HID/configuration boundaries.
+5. Compare container and macro formats only after positive format identity evidence.
+
+No binary was executed, no mouse was contacted, no USB traffic was sent, no device/firmware writes were performed, and `FW/` remains unchanged.
