@@ -8,6 +8,10 @@ The repository contains a candidate XOR decoder, an Intel HEX parser, synthetic 
 
 Original firmware files in `FW/` are immutable. Derived decoded outputs and their hashes are listed in [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md). Vendor executable/DLL redistribution rights are unresolved; see [docs/INVENTORY.md](docs/INVENTORY.md). Their recorded hashes are checked by the branch validation workflow.
 
+## Bloody reverse-engineering prior art
+
+The catalog of publicly found Bloody/A4Tech mouse reverse-engineering and protocol projects, including exact model scope, source files, macro findings, protocol evidence, license status, and W60 Max relevance, is in [docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md](docs/BLOODY_REVERSE_ENGINEERING_CATALOG.md). It separates verified model-specific findings from sibling-model clues and unavailable/unlicensed sources.
+
 ## Motion-gated macro research
 
 The current design and evidence assessment for running the existing macro only when the sensor has recently reported physical movement is in [docs/MOTION_GATED_MACRO_RESEARCH.md](docs/MOTION_GATED_MACRO_RESEARCH.md). The feature is architecturally plausible, but W60 Max's macro execution location, sensor path, macro dispatcher, MCU, and firmware address map are not yet established. This is documentation only; no firmware or device writes are included.
