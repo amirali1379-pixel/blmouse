@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from blmouse.firmware import analyze_sn8_container, detect_format  # noqa: E402
+from blmouse.firmware import analyze_sn8_container, detect_format, sn8_decode  # noqa: E402
 
 
 def cross_diff(first: bytes, second: bytes) -> dict:
