@@ -33,6 +33,17 @@ This register separates source observations, license status, and any use of sour
 - C++/libusb; `Mouse.h` carries a 14-PID table (VID `0x09DA`), with no W-series PID. Its source describes interface 2 and feature-report handling.
 - License: GPLv3. No code copied into this project. The source was consulted as reference material only.
 
+## 4.1 maxmati/a4tech-bloody-linux-driver — V8/V8M USB identity reference, GPL-3.0
+
+- URL: https://github.com/maxmati/a4tech-bloody-linux-driver
+- Relevant files: `Mouse.h`, `Mouse.cpp`, `README.md`, `LICENSE.md`.
+- `Mouse.h` defines VID `0x09DA`, V8 PID `0x11F5`, and V8M PID `0x1094`; both appear in its 14-entry compatible-PID array. `Mouse.cpp` labels those entries Bloody V8 and Bloody V8M.
+- Scope: Linux backlight-level utility. Its public API covers enumeration, device selection, and backlight level; no sensor X/Y path or macro engine/dispatcher is present.
+- Protocol clue: backlight command constants are magic `0x07`, opcode `0x11`, and read/write flags `0x00` / `0x80`. Its `readFromMouse` helper sends a request through `writeToMouse` before receiving a response; it is not a passive read-only operation.
+- Safety: source contains USB control OUT transfers. Do not execute the utility, send/replay its reports, or copy its USB routines into this repository.
+- W60 Max compatibility: **not established**. These V8/V8M PIDs are sibling references only; they do not identify the W60 Max.
+- License: GPL-3.0. Reference only; no code copied.
+
 ## 5. Linux kernel drivers/hid/hid-a4tech.c — EXISTS, GPL-2.0
 
 - URL: https://github.com/torvalds/linux/blob/master/drivers/hid/hid-a4tech.c
