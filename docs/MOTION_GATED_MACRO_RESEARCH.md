@@ -112,6 +112,24 @@ The reverse-engineered Glorious mouse protocol describes macros as ordered Up/Do
 
 ZMK's event/behavior architecture is a general reference for dispatching input events, but it is keyboard firmware rather than a Bloody mouse implementation. It is not a direct source of code for this target.
 
+### 4.5 Bloody V8 Linux driver — useful USB identity clue, not a macro implementation
+
+Source: https://github.com/maxmati/a4tech-bloody-linux-driver
+
+This public C++/libusb project explicitly lists:
+- VID `0x09DA`.
+- Bloody V8 PID `0x11F5`.
+- Bloody V8M PID `0x1094`.
+- A 14-entry compatible-PID array containing those two entries.
+
+Its `Mouse.cpp` maps those PIDs to the labels “Bloody V8” and “Bloody V8M”. This establishes that these identifiers were used by this project for devices it labels V8 and V8M. It does **not** establish that either PID belongs to the W60 Max, nor that all V8/V8M revisions use the same PID.
+
+The README describes the project as a Linux utility for setting the backlight level. The public source exposes device enumeration, device selection, `setBackLightLevel`, and `getBackLightLevel`; it does not expose sensor-relative X/Y input, button-edge processing, macro storage, a macro interpreter, or macro dispatch. Therefore it is not an implementation source for motion-gated macros.
+
+**Protocol/safety observation:** the source uses a 72-byte control-transfer buffer and labels its backlight command with magic `0x07`, opcode `0x11`, and read/write flag values `0x00` / `0x80`. Its `writeToMouse` helper issues a USB control OUT transfer. More importantly, `readFromMouse` first calls `writeToMouse` with a request and only then issues a control IN transfer. Consequently, even the helper named “read” is not a passive-read-only operation. Do not run this utility, invoke these helpers, replay its reports, or transplant its USB calls into this project.
+
+**Usefulness for this investigation:** retain the V8/V8M PID values as sibling-model research leads only. If a physical W60 Max is later passively enumerated, compare its actual VID/PID and descriptors against this reference; do not infer identity from a product name or P3332A string. The project's GPL-3.0 license is recorded for provenance; no source code was copied.
+
 ## 5. Proposed minimal architecture
 
 The gate should be placed at the **existing macro invocation decision point**, after the physical button event is identified but before the existing macro is started.
