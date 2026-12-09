@@ -1,0 +1,26 @@
+# blmouse
+
+Read-only research and analysis of Bloody W60 Max firmware files.
+
+## Current status
+
+The repository contains a candidate XOR decoder, an Intel HEX parser, synthetic tests, and observations from four supplied firmware images. The exact MCU, firmware load/base address, USB PID, and W60 Max HID protocol are not established. The Cortex-M interpretation is heuristic only. No device-command transmission, configuration write, unlock, flash, SPI, or bootloader code is included.
+
+Original firmware files in `FW/` are immutable. Derived decoded outputs and their hashes are listed in [docs/DERIVED_ARTIFACTS.md](docs/DERIVED_ARTIFACTS.md). Vendor executable/DLL redistribution rights are unresolved; see [docs/INVENTORY.md](docs/INVENTORY.md).
+
+## Validation
+
+From the repository root:
+
+```bash
+python3 -W error::ResourceWarning -m unittest discover -s tests -v
+python3 tools/firmware_info.py
+python3 tools/firmware_analyzer.py --json
+sha256sum analysis/decoded/*.bin
+```
+
+Synthetic fixtures are generated in `tests/fixtures/`. The validation workflow records its strict-warning test output in `analysis/test_log.txt`.
+
+## Safety
+
+Do not modify `FW/`. Keep analysis read-only. Do not send USB commands or write to the physical device.
